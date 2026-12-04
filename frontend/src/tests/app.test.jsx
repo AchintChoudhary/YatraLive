@@ -1,0 +1,70 @@
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import LandingPage from '../pages/LandingPage';
+import DriverLogin from '../pages/auth/DriverLogin';
+import { AuthContext } from '../context/AuthContext';
+import { geoJsonToLeafletPositions, formatDistance } from '../utils/formatters';
+
+function renderWithAuth(ui, authOverrides = {}) {
+  const value = {
+    user: null,
+    loading: false,
+    isAuthenticated: false,
+    login: vi.fn(),
+    register: vi.fn(),
+    logout: vi.fn(),
+    refreshUser: vi.fn(),
+    setUser: vi.fn(),
+    ...authOverrides,
+  };
+  return render(
+    <MemoryRouter>
+      <AuthContext.Provider value={value}>{ui}</AuthContext.Provider>
+    </MemoryRouter>,
+  );
+}
+
+describe('Frontend Core Components & Utilities', () => {
+  it('renders LandingPage with Driver and Passenger actions and no Admin links', () => {
+    renderWithAuth(<LandingPage />);
+    expect(
+      screen.getByRole('heading', { name: /Real-Time Public Transport Tracking System/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Continue as Passenger/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Continue as Driver/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Admin/i)).toBeNull();
+  });
+
+  it('toggles password visibility on DriverLogin', () => {
+    renderWithAuth(<DriverLogin />);
+    const toggleBtn = screen.getByRole('button', { name: /Show password/i });
+    const passwordInput = screen.getByPlaceholderText('••••••••');
+    expect(passwordInput).toHaveAttribute('type', 'password');
+    fireEvent.click(toggleBtn);
+    expect(passwordInput).toHaveAttribute('type', 'text');
+  });
+
+  it('converts GeoJSON LineString and MultiLineString [lng, lat] to Leaflet [lat, lng]', () => {
+    const line = geoJsonToLeafletPositions({
+      type: 'LineString',
+      coordinates: [
+        [75.8577, 22.7196],
+        [75.7849, 23.1765],
+      ],
+    });
+    expect(line).toEqual([
+      [
+        [22.7196, 75.8577],
+        [23.1765, 75.7849],
+      ],
+    ]);
+
+    const multi = geoJsonToLeafletPositions({
+      type: 'MultiLineString',
+      coordinates: [[[75.8, 22.7], [75.9, 22.8]]],
+    });
+    expect(multi).toEqual([[[22.7, 75.8], [22.8, 75.9]]]);
+    expect(formatDistance(1500)).toBe('1.5 km');
+  });
+});
