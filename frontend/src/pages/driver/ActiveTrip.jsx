@@ -24,10 +24,9 @@ const GPS_THROTTLE_MS = 4000;
 export default function ActiveTrip() {
   const { activeTrip, setActiveTrip, loading, error, refreshActiveTrip } = useActiveTrip(true);
   const { socket, connected } = useSocket();
-  const { isOnline } = useGeolocation();
+  const { isOnline, startWatchingLocation, stopWatchingLocation } = useGeolocation();
   const navigate = useNavigate();
 
-  const [gpsStatusText, setGpsStatusText] = useState('Initializing GPS...');
   const [gpsError, setGpsError] = useState(null);
   const [liveLoc, setLiveLoc] = useState(null);
   const [stopConfirmOpen, setStopConfirmOpen] = useState(false);
@@ -38,6 +37,18 @@ export default function ActiveTrip() {
 
   const seqRef = useRef(1);
   const lastSentAtRef = useRef(0);
+  const socketRef = useRef(socket);
+  const connectedRef = useRef(connected);
+  const isOnlineRef = useRef(isOnline);
+
+  useEffect(() => {
+    socketRef.current = socket;
+    connectedRef.current = connected;
+  }, [socket, connected]);
+
+  useEffect(() => {
+    isOnlineRef.current = isOnline;
+  }, [isOnline]);
 
   // Sync initial sequence number and location when activeTrip loads or recovers after refresh
   useEffect(() => {
@@ -64,44 +75,43 @@ export default function ActiveTrip() {
     };
   }, [socket, connected, activeTrip?._id]);
 
-  // Watch GPS position and share throttled updates
+  // Watch GPS position via centralized single-watcher helper
   useEffect(() => {
-    if (!activeTrip || activeTrip.status !== 'ACTIVE') return undefined;
-    if (!navigator.geolocation) {
-      setGpsError('Geolocation is not supported by this browser.');
+    if (!activeTrip || activeTrip.status !== 'ACTIVE') {
+      stopWatchingLocation();
       return undefined;
     }
 
-    const watchId = navigator.geolocation.watchPosition(
-      async (pos) => {
+    const tripId = activeTrip._id;
+    const stop = startWatchingLocation(
+      async (loc) => {
         const now = Date.now();
         if (now - lastSentAtRef.current < GPS_THROTTLE_MS) return;
         lastSentAtRef.current = now;
 
         const nextLoc = {
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          accuracy: pos.coords.accuracy,
-          speed: pos.coords.speed,
-          heading: pos.coords.heading,
-          timestamp: new Date(pos.timestamp).toISOString(),
+          lat: loc.lat,
+          lng: loc.lng,
+          accuracy: loc.accuracy,
+          speed: loc.speed,
+          heading: loc.heading,
+          timestamp: new Date(loc.timestamp || now).toISOString(),
         };
 
         setLiveLoc(nextLoc);
-        setGpsError(null);
-        setGpsStatusText(`GPS active (±${Math.round(pos.coords.accuracy || 0)}m)`);
 
-        if (pos.coords.accuracy > 300) {
-          setGpsError(`GPS accuracy is too poor (${Math.round(pos.coords.accuracy)}m) — waiting for stronger signal.`);
+        if (typeof loc.accuracy === 'number' && loc.accuracy > 300) {
           return;
         }
 
+        setGpsError(null);
+
         const seq = seqRef.current;
         seqRef.current += 1;
-        const payload = { tripId: activeTrip._id, ...nextLoc, sequenceNumber: seq };
+        const payload = { tripId, ...nextLoc, sequenceNumber: seq };
 
-        if (socket && connected) {
-          socket.emit('driver:location:update', payload, (ack) => {
+        if (socketRef.current && connectedRef.current) {
+          socketRef.current.emit('driver:location:update', payload, (ack) => {
             if (ack?.success) {
               setActiveTrip((prev) =>
                 prev
@@ -115,9 +125,9 @@ export default function ActiveTrip() {
               );
             }
           });
-        } else if (isOnline) {
+        } else if (isOnlineRef.current) {
           try {
-            const res = await tripService.sendLocationHttp(activeTrip._id, payload);
+            const res = await tripService.sendLocationHttp(tripId, payload);
             setActiveTrip((prev) =>
               prev
                 ? {
@@ -134,20 +144,16 @@ export default function ActiveTrip() {
         }
       },
       (err) => {
-        setGpsError(err.message || 'Unable to read GPS location.');
-        setGpsStatusText('GPS error');
-      },
-      {
-        enableHighAccuracy: true,
-        maximumAge: 3000,
-        timeout: 10000,
+        if (err.code === 'PERMISSION_DENIED') {
+          setGpsError('Location permission was denied. Enable location access to continue sharing.');
+        }
       },
     );
 
     return () => {
-      navigator.geolocation.clearWatch(watchId);
+      stop();
     };
-  }, [activeTrip?._id, activeTrip?.status, socket, connected, isOnline]);
+  }, [activeTrip?._id, activeTrip?.status, startWatchingLocation, stopWatchingLocation, setActiveTrip]);
 
   const handleStopTrip = async () => {
     setActionBusy(true);
@@ -299,9 +305,6 @@ export default function ActiveTrip() {
             </div>
 
             <div className="text-xs text-[#64748B] space-y-1 pt-2 border-t border-[#F1F5F9]">
-              <p>
-                GPS Status: <strong className="text-[#0F172A]">{gpsStatusText}</strong>
-              </p>
               <p>
                 Started: <strong className="text-[#0F172A]">{formatDateTime(activeTrip.startedAt)}</strong>
               </p>

@@ -8,8 +8,6 @@ import {
   History,
   Play,
   Plus,
-  MapPin,
-  Wifi,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useGeolocation } from '../../hooks/useGeolocation';
@@ -21,11 +19,18 @@ import { extractErrorMessage } from '../../services/api';
 import LocationPermissionBanner from '../../components/common/LocationPermissionBanner';
 import StatusBadge from '../../components/common/StatusBadge';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton';
-import { formatDateTime, formatDistance } from '../../utils/formatters';
+import { formatDateTime, formatDistance, formatRouteTitle } from '../../utils/formatters';
 
 export default function DriverDashboard() {
   const { user } = useAuth();
-  const { permissionState, currentLocation, isOnline, requestCurrentLocation } = useGeolocation();
+  const {
+    permissionState,
+    locationError,
+    isOnline,
+    isGpsUsable,
+    requestCurrentLocation,
+    checkPermissionAndSync,
+  } = useGeolocation();
   const { activeTrip, loading: loadingTrip } = useActiveTrip(true);
   const navigate = useNavigate();
 
@@ -37,6 +42,16 @@ export default function DriverDashboard() {
   const [selectedRouteId, setSelectedRouteId] = useState('');
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState(null);
+
+  useEffect(() => {
+    checkPermissionAndSync();
+  }, [checkPermissionAndSync]);
+
+  useEffect(() => {
+    if (isGpsUsable && startError && /location|gps|permission/i.test(startError)) {
+      setStartError(null);
+    }
+  }, [isGpsUsable, startError]);
 
   useEffect(() => {
     let mounted = true;
@@ -76,13 +91,21 @@ export default function DriverDashboard() {
       setStartError('Please select a confirmed route.');
       return;
     }
+    if (permissionState === 'denied' || permissionState === 'insecure' || permissionState === 'unsupported') {
+      setStartError(
+        locationError?.message ||
+          'Location permission is required before starting a trip. Enable location access and retry.',
+      );
+      return;
+    }
 
     setStarting(true);
     try {
-      const loc = currentLocation || (await requestCurrentLocation());
-      if (loc.accuracy && loc.accuracy > 150) {
+      // Always obtain a fresh GPS fix (maximumAge: 0) before starting a trip
+      const loc = await requestCurrentLocation({ maximumAge: 0 });
+      if (typeof loc.accuracy !== 'number' || loc.accuracy > 150) {
         setStartError(
-          `GPS accuracy is ${Math.round(loc.accuracy)}m (needs ≤ 150m). Please move to an open area and retry.`,
+          'Unable to get a reliable location fix. Please move to an open area and try again.',
         );
         setStarting(false);
         return;
@@ -102,24 +125,11 @@ export default function DriverDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold text-[#0F172A]">Welcome, {user?.fullName}</h1>
-          <p className="text-sm text-[#64748B] mt-0.5">
-            Manage your buses, confirmed routes, and real-time trip sharing
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E2E8F0] font-medium">
-            <MapPin className="w-3.5 h-3.5 text-[#1677FF]" />
-            GPS: {permissionState === 'granted' ? 'Ready' : permissionState}
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E2E8F0] font-medium">
-            <Wifi className="w-3.5 h-3.5 text-[#1677FF]" />
-            {isOnline ? 'Online' : 'Offline'}
-          </span>
-        </div>
+      <div>
+        <h1 className="text-2xl font-semibold text-[#0F172A]">Welcome, {user?.fullName}</h1>
+        <p className="text-sm text-[#64748B] mt-0.5">
+          Manage your bus, confirmed routes, and live trip sharing
+        </p>
       </div>
 
       <LocationPermissionBanner role="DRIVER" />
@@ -208,7 +218,7 @@ export default function DriverDashboard() {
                 >
                   {confirmedRoutes.map((r) => (
                     <option key={r._id} value={r._id}>
-                      {r.routeName} ({formatDistance(r.distanceMeters)})
+                      {formatRouteTitle(r)} ({formatDistance(r.distanceMeters)})
                     </option>
                   ))}
                 </select>

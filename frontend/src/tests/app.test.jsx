@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import LandingPage from '../pages/LandingPage';
 import DriverLogin from '../pages/auth/DriverLogin';
 import { AuthContext } from '../context/AuthContext';
-import { geoJsonToLeafletPositions, formatDistance } from '../utils/formatters';
+import { geoJsonToLeafletPositions, formatDistance, formatRouteTitle } from '../utils/formatters';
 
 function renderWithAuth(ui, authOverrides = {}) {
   const value = {
@@ -66,5 +66,12 @@ describe('Frontend Core Components & Utilities', () => {
     });
     expect(multi).toEqual([[[22.7, 75.8], [22.8, 75.9]]]);
     expect(formatDistance(1500)).toBe('1.5 km');
+    expect(
+      formatRouteTitle({
+        routeName: '',
+        startLocation: { name: 'Indore' },
+        destination: { name: 'Ujjain' },
+      }),
+    ).toBe('Indore → Ujjain');
   });
 });

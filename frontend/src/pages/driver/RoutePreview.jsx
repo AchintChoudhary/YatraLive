@@ -5,7 +5,7 @@ import RouteMap from '../../components/maps/RouteMap';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import * as routeService from '../../services/routeService';
 import { extractErrorMessage } from '../../services/api';
-import { formatDistance, formatDuration, pickupPolicyLabel } from '../../utils/formatters';
+import { formatDistance, formatDuration, formatRouteTitle, pickupPolicyLabel } from '../../utils/formatters';
 
 export default function RoutePreview() {
   const { id } = useParams();
@@ -67,7 +67,7 @@ export default function RoutePreview() {
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-[#0F172A]">{route.routeName}</h1>
+          <h1 className="text-2xl font-semibold text-[#0F172A]">{formatRouteTitle(route)}</h1>
           <p className="text-sm text-[#64748B] mt-0.5">
             Review the road geometry, intermediate stops, and pickup policy before confirming
           </p>

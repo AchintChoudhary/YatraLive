@@ -4,7 +4,7 @@ import { Route as RouteIcon, Plus, Trash2, CheckCircle2, Eye } from 'lucide-reac
 import * as routeService from '../../services/routeService';
 import { extractErrorMessage } from '../../services/api';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton';
-import { formatDistance, formatDuration, pickupPolicyLabel } from '../../utils/formatters';
+import { formatDistance, formatDuration, formatRouteTitle, pickupPolicyLabel } from '../../utils/formatters';
 
 export default function RoutesList() {
   const [routes, setRoutes] = useState([]);
@@ -84,7 +84,7 @@ export default function RoutesList() {
             <div key={route._id} className="bg-white rounded-xl border border-[#E2E8F0] p-5 space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-base font-semibold text-[#0F172A]">{route.routeName}</h3>
+                  <h3 className="text-base font-semibold text-[#0F172A]">{formatRouteTitle(route)}</h3>
                   <p className="text-xs text-[#64748B] mt-0.5">
                     {formatDistance(route.distanceMeters)} •{' '}
                     {formatDuration(route.estimatedDurationSeconds)} •{' '}

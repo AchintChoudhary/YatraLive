@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import env from '../config/env.js';
 import * as passengerController from '../controllers/passengerController.js';
 import { authenticate } from '../middleware/authMiddleware.js';
 import { requireRole } from '../middleware/roleMiddleware.js';
@@ -15,6 +16,12 @@ const pointSchema = z.object({
 const searchSchema = z.object({
   pickup: pointSchema,
   destination: pointSchema,
+  searchRadiusMeters: z
+    .number()
+    .int()
+    .min(500)
+    .max(env.MAX_EXTENDED_SEARCH_DISTANCE_METERS)
+    .optional(),
 });
 
 const startTrackingSchema = z.object({

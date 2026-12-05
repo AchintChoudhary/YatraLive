@@ -1,8 +1,9 @@
-import api, { setAccessToken } from './api';
+import api, { clearRefreshCache, refreshAuthSession, setAccessToken } from './api';
 
 export async function register(payload) {
   const res = await api.post('/auth/register', payload);
   const { user, accessToken } = res.data.data;
+  clearRefreshCache();
   setAccessToken(accessToken);
   return user;
 }
@@ -10,21 +11,21 @@ export async function register(payload) {
 export async function login(payload) {
   const res = await api.post('/auth/login', payload);
   const { user, accessToken } = res.data.data;
+  clearRefreshCache();
   setAccessToken(accessToken);
   return user;
 }
 
 export async function refreshSession() {
-  const res = await api.post('/auth/refresh');
-  const { user, accessToken } = res.data.data;
-  setAccessToken(accessToken);
-  return user;
+  const data = await refreshAuthSession();
+  return data.user;
 }
 
 export async function logout() {
   try {
     await api.post('/auth/logout');
   } finally {
+    clearRefreshCache();
     setAccessToken(null);
   }
 }
@@ -41,6 +42,7 @@ export async function updateProfile(payload) {
 
 export async function changePassword(payload) {
   const res = await api.patch('/auth/change-password', payload);
+  clearRefreshCache();
   setAccessToken(null);
   return res.data;
 }

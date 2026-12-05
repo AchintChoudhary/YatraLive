@@ -10,12 +10,8 @@ import {
   Menu,
   X,
   BusFront,
-  Wifi,
-  WifiOff,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
-import { useSocket } from '../hooks/useSocket';
-import { useGeolocation } from '../hooks/useGeolocation';
 
 const NAV_ITEMS = [
   { to: '/passenger/dashboard', label: 'Search Buses', icon: Search },
@@ -27,8 +23,6 @@ const NAV_ITEMS = [
 
 export default function PassengerLayout() {
   const { user, logout } = useAuth();
-  const { connected } = useSocket();
-  const { isOnline } = useGeolocation();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -118,26 +112,6 @@ export default function PassengerLayout() {
               Passenger: <strong className="text-[#0F172A]">{user?.fullName}</strong>
             </span>
           </div>
-
-          <span
-            className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border ${
-              isOnline && connected
-                ? 'bg-green-50 text-green-700 border-green-200'
-                : 'bg-amber-50 text-amber-700 border-amber-200'
-            }`}
-          >
-            {isOnline && connected ? (
-              <>
-                <Wifi className="w-3.5 h-3.5" />
-                Live Connected
-              </>
-            ) : (
-              <>
-                <WifiOff className="w-3.5 h-3.5" />
-                {!isOnline ? 'Offline' : 'Reconnecting'}
-              </>
-            )}
-          </span>
         </header>
 
         <main className="flex-1 p-4 lg:p-6 max-w-[1440px] w-full mx-auto">

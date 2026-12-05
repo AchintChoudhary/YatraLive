@@ -4,8 +4,12 @@ import * as trackingService from '../services/trackingService.js';
 
 export async function searchBuses(req, res, next) {
   try {
-    const { pickup, destination } = req.body;
-    const buses = await routeMatchingService.searchAvailableBuses({ pickup, destination });
+    const { pickup, destination, searchRadiusMeters } = req.body;
+    const buses = await routeMatchingService.searchAvailableBuses({
+      pickup,
+      destination,
+      searchRadiusMeters,
+    });
     return sendSuccess(res, {
       message: buses.length > 0 ? 'Available buses found' : 'No matching active buses found',
       data: {

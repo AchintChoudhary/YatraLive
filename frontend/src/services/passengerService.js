@@ -1,7 +1,7 @@
 import api from './api';
 
-export async function searchBuses(payload) {
-  const res = await api.post('/passenger/search', payload);
+export async function searchBuses(payload, signal) {
+  const res = await api.post('/passenger/search', payload, { signal });
   return res.data.data;
 }
 

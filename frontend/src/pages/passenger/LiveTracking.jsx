@@ -96,6 +96,7 @@ export default function LiveTracking() {
     const onRestored = (payload) => {
       if (payload.tripId !== tripId) return;
       setTrackingStatus('LIVE');
+      loadActive();
     };
 
     const onTripEnded = (payload) => {
@@ -104,6 +105,11 @@ export default function LiveTracking() {
     };
 
     const onRouteUpdated = () => {
+      loadActive();
+    };
+
+    const onReconnect = () => {
+      socket.emit('trip:subscribe', { tripId });
       loadActive();
     };
 
@@ -119,6 +125,7 @@ export default function LiveTracking() {
     socket.on('tracking:restored', onRestored);
     socket.on('trip:ended', onTripEnded);
     socket.on('trip:route:updated', onRouteUpdated);
+    socket.on('connect', onReconnect);
     socket.on('pickup:responded', onPickupResponded);
 
     return () => {
@@ -129,6 +136,7 @@ export default function LiveTracking() {
       socket.off('tracking:restored', onRestored);
       socket.off('trip:ended', onTripEnded);
       socket.off('trip:route:updated', onRouteUpdated);
+      socket.off('connect', onReconnect);
       socket.off('pickup:responded', onPickupResponded);
     };
   }, [socket, connected, tripId]);
@@ -293,11 +301,19 @@ export default function LiveTracking() {
                 <button
                   type="button"
                   onClick={handleRequestPickup}
-                  disabled={requestingPickup || Boolean(tripEndedInfo)}
+                  disabled={
+                    requestingPickup ||
+                    Boolean(tripEndedInfo) ||
+                    session.match?.canRequestPickup === false
+                  }
                   className="w-full h-11 rounded-lg bg-[#1677FF] text-white text-sm font-semibold hover:bg-[#0958D9] disabled:opacity-50 inline-flex items-center justify-center gap-2"
                 >
                   <Bell className="w-4 h-4" />
-                  {requestingPickup ? 'Sending...' : 'Request Pickup'}
+                  {session.match?.canRequestPickup === false
+                    ? 'Pickup Unavailable'
+                    : requestingPickup
+                      ? 'Sending...'
+                      : 'Request Pickup'}
                 </button>
               )}
 

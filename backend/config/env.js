@@ -27,6 +27,12 @@ const envSchema = z.object({
   GPS_UNAVAILABLE_THRESHOLD_MS: z.coerce.number().int().positive().default(120000),
   ETA_REFRESH_INTERVAL_MS: z.coerce.number().int().positive().default(60000),
   GPS_HISTORY_RETENTION_DAYS: z.coerce.number().int().positive().default(7),
+  MAX_FLEXIBLE_PICKUP_DISTANCE_METERS: z.coerce.number().int().positive().default(2000),
+  MAX_FIXED_STOP_DISTANCE_METERS: z.coerce.number().int().positive().default(3000),
+  MAX_DESTINATION_DISTANCE_METERS: z.coerce.number().int().positive().default(3000),
+  MAX_EXTENDED_SEARCH_DISTANCE_METERS: z.coerce.number().int().positive().default(5000),
+  BUS_PASSED_TOLERANCE_METERS: z.coerce.number().int().nonnegative().default(150),
+  PASSENGER_SEARCH_REFRESH_INTERVAL_MS: z.coerce.number().int().positive().default(15000),
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -60,7 +60,7 @@ const STOPS = [
   { name: 'Sanwer Bus Stand', coordinates: [75.8280, 22.9710], order: 0, allowPickup: true, allowDropoff: true },
 ];
 
-describe('Route Matching & ETA Engine', () => {
+describe('Route Matching, Availability Statuses & ETA Engine', () => {
   it('matches an intermediate passenger pickup (Sanwer -> Ujjain) when bus is in Indore', () => {
     const trip = createMockTrip({
       coordinates: INDORE_UJJAIN_COORDS,
@@ -71,17 +71,19 @@ describe('Route Matching & ETA Engine', () => {
 
     const match = evaluateTripMatch(
       trip,
-      { lat: 22.9710, lng: 75.8280 }, // Sanwer
-      { lat: 23.1765, lng: 75.7849 }, // Ujjain
+      { lat: 22.9710, lng: 75.8280 },
+      { lat: 23.1765, lng: 75.7849 },
     );
 
     expect(match).not.toBeNull();
+    expect(match.availabilityStatus).toBe('AVAILABLE');
+    expect(match.canRequestPickup).toBe(true);
     expect(match.eligiblePickup.name).toBe('Sanwer Bus Stand');
     expect(match.eta.status).toBe('ESTIMATED');
     expect(match.eta.etaMinutes).toBeGreaterThan(0);
   });
 
-  it('rejects bus that has already passed the passenger pickup point', () => {
+  it('classifies bus that already passed pickup as ALREADY_PASSED and disables pickup request', () => {
     const trip = createMockTrip({
       coordinates: INDORE_UJJAIN_COORDS,
       stops: STOPS,
@@ -91,14 +93,19 @@ describe('Route Matching & ETA Engine', () => {
 
     const match = evaluateTripMatch(
       trip,
-      { lat: 22.9710, lng: 75.8280 }, // Sanwer
-      { lat: 23.1765, lng: 75.7849 }, // Ujjain
+      { lat: 22.9710, lng: 75.8280 },
+      { lat: 23.1765, lng: 75.7849 },
     );
 
-    expect(match).toBeNull();
+    expect(match).not.toBeNull();
+    expect(match.availabilityStatus).toBe('ALREADY_PASSED');
+    expect(match.canRequestPickup).toBe(false);
+    expect(match.canTrack).toBe(true);
+    expect(match.eta.status).toBe('ALREADY_PASSED');
+    expect(match.eta.etaMinutes).toBeNull();
   });
 
-  it('rejects reverse direction (destination before pickup)', () => {
+  it('rejects reverse direction (destination before pickup) and invalid coordinates', () => {
     const trip = createMockTrip({
       coordinates: INDORE_UJJAIN_COORDS,
       stops: STOPS,
@@ -106,34 +113,75 @@ describe('Route Matching & ETA Engine', () => {
       busProgressMeters: 0,
     });
 
-    const match = evaluateTripMatch(
+    const reverse = evaluateTripMatch(
       trip,
       { lat: 23.1765, lng: 75.7849 }, // Ujjain as pickup
       { lat: 22.7196, lng: 75.8577 }, // Indore as destination
     );
+    expect(reverse).toBeNull();
 
-    expect(match).toBeNull();
+    const invalid = evaluateTripMatch(trip, { lat: 0, lng: 0 }, { lat: 23.1765, lng: 75.7849 });
+    expect(invalid).toBeNull();
   });
 
-  it('supports flexible pickup and marks roadside safety confirmation', () => {
-    const trip = createMockTrip({
+  it('discovers nearby off-route village (~1.2 km away) under FLEXIBLE_PICKUP and BOTH policies', () => {
+    const flexTrip = createMockTrip({
       coordinates: INDORE_UJJAIN_COORDS,
       pickupPolicy: 'FLEXIBLE_PICKUP',
       busLatLng: { lat: 22.7196, lng: 75.8577 },
       busProgressMeters: 0,
     });
 
+    // ~1.2 km east of Sanwer highway
     const match = evaluateTripMatch(
-      trip,
-      { lat: 22.9710, lng: 75.8285 },
+      flexTrip,
+      { lat: 22.9710, lng: 75.8400 },
       { lat: 23.1765, lng: 75.7849 },
     );
 
     expect(match).not.toBeNull();
+    expect(match.availabilityStatus).toBe('NEARBY_PICKUP');
+    expect(match.canRequestPickup).toBe(true);
     expect(match.eligiblePickup.requiresConfirmation).toBe(true);
+
+    const bothTrip = createMockTrip({
+      coordinates: INDORE_UJJAIN_COORDS,
+      stops: STOPS,
+      pickupPolicy: 'BOTH',
+      busLatLng: { lat: 22.7196, lng: 75.8577 },
+      busProgressMeters: 0,
+    });
+    const bothMatch = evaluateTripMatch(
+      bothTrip,
+      { lat: 22.9710, lng: 75.8400 },
+      { lat: 23.1765, lng: 75.7849 },
+    );
+    expect(bothMatch).not.toBeNull();
+    expect(bothMatch.canRequestPickup).toBe(true);
   });
 
-  it('handles zero speed without NaN and suspends ETA on route deviation', () => {
+  it('discovers active bus with UNAVAILABLE tracking as TRACKING_UNAVAILABLE without live ETA', () => {
+    const trip = createMockTrip({
+      coordinates: INDORE_UJJAIN_COORDS,
+      stops: STOPS,
+      busLatLng: { lat: 22.7196, lng: 75.8577 },
+      busProgressMeters: 0,
+      trackingStatus: 'UNAVAILABLE',
+    });
+
+    const match = evaluateTripMatch(
+      trip,
+      { lat: 22.9710, lng: 75.8280 },
+      { lat: 23.1765, lng: 75.7849 },
+    );
+
+    expect(match).not.toBeNull();
+    expect(match.availabilityStatus).toBe('TRACKING_UNAVAILABLE');
+    expect(match.eta.status).toBe('UNAVAILABLE');
+    expect(match.eta.etaMinutes).toBeNull();
+  });
+
+  it('handles zero speed, stationary bus, and route deviation in ETA calculation', () => {
     const tripZeroSpeed = createMockTrip({
       coordinates: INDORE_UJJAIN_COORDS,
       stops: STOPS,
@@ -147,6 +195,19 @@ describe('Route Matching & ETA Engine', () => {
     });
     expect(etaZero.status).toBe('ESTIMATED');
     expect(Number.isFinite(etaZero.etaMinutes)).toBe(true);
+
+    const stationaryTrip = createMockTrip({
+      coordinates: INDORE_UJJAIN_COORDS,
+      stops: STOPS,
+      busLatLng: { lat: 22.7196, lng: 75.8577 },
+      routeDeviationStatus: 'STATIONARY',
+    });
+    const etaStationary = calculateTripEta({
+      trip: stationaryTrip,
+      pickupProgressMeters: 28000,
+      destinationProgressMeters: 51000,
+    });
+    expect(etaStationary.status).toBe('STATIONARY');
 
     const deviatedTrip = createMockTrip({
       coordinates: INDORE_UJJAIN_COORDS,

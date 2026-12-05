@@ -69,3 +69,16 @@ export function pickupPolicyLabel(policy) {
       return policy || 'Fixed Stops';
   }
 }
+
+export function formatRouteTitle(route) {
+  if (!route) return 'Route';
+  if (route.routeName && route.routeName.trim()) {
+    return route.routeName.trim();
+  }
+  const start = route.startLocation?.name?.trim();
+  const dest = route.destination?.name?.trim();
+  if (start && dest) {
+    return `${start} → ${dest}`;
+  }
+  return start || dest || 'Route';
+}

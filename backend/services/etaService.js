@@ -1,4 +1,5 @@
 import env from '../config/env.js';
+import { projectPointOntoRoute } from '../utils/geoMath.js';
 
 const etaCache = new Map();
 
@@ -6,21 +7,66 @@ const MIN_REALISTIC_SPEED_MPS = 4.0; // ~14.4 km/h
 const MAX_REALISTIC_SPEED_MPS = 22.0; // ~79.2 km/h
 const STOP_DWELL_SECONDS = 30;
 
-function countUpcomingStops(stops, busProgressMeters, targetProgressMeters, totalDistanceMeters) {
-  if (!Array.isArray(stops) || stops.length === 0 || totalDistanceMeters <= 0) {
+function countUpcomingStops(snapshot, busProgressMeters, targetProgressMeters) {
+  const stops = snapshot?.stops;
+  if (!Array.isArray(stops) || stops.length === 0) {
     return 0;
   }
-  // Approximate stop count proportionally if stop progress is not stored individually
-  const ratio = Math.max(0, Math.min(1, (targetProgressMeters - busProgressMeters) / totalDistanceMeters));
+
+  const segments = snapshot.routeSegments || [];
+  const totalDistanceMeters = snapshot.distanceMeters || 0;
+
+  if (segments.length > 0 && totalDistanceMeters > 0) {
+    let count = 0;
+    for (const stop of stops) {
+      if (!Array.isArray(stop.coordinates) || stop.coordinates.length < 2) continue;
+      const proj = projectPointOntoRoute(
+        { lat: stop.coordinates[1], lng: stop.coordinates[0] },
+        segments,
+        totalDistanceMeters,
+      );
+      if (
+        proj &&
+        proj.progressMeters > busProgressMeters + 50 &&
+        proj.progressMeters < targetProgressMeters - 50
+      ) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  const ratio = Math.max(
+    0,
+    Math.min(1, (targetProgressMeters - busProgressMeters) / Math.max(1, totalDistanceMeters)),
+  );
   return Math.round(stops.length * ratio);
 }
 
 /**
  * Calculate road-based ETA from current bus route progress to pickup and destination.
  */
-export function calculateTripEta({ trip, pickupProgressMeters, destinationProgressMeters }) {
+export function calculateTripEta({
+  trip,
+  pickupProgressMeters,
+  destinationProgressMeters,
+  alreadyPassed = false,
+}) {
   const snapshot = trip.confirmedRouteSnapshot || {};
   const busProgressMeters = trip.routeProgress?.progressMeters ?? 0;
+
+  if (alreadyPassed) {
+    return {
+      status: 'ALREADY_PASSED',
+      label: 'Bus has passed pickup',
+      etaMinutes: null,
+      etaRangeMinutes: null,
+      destinationEtaMinutes: null,
+      remainingDistanceMeters: null,
+      calculatedAt: new Date().toISOString(),
+    };
+  }
+
   const remainingToPickupMeters = Math.max(0, Math.round(pickupProgressMeters - busProgressMeters));
   const remainingToDestMeters = Math.max(
     remainingToPickupMeters,
@@ -30,7 +76,7 @@ export function calculateTripEta({ trip, pickupProgressMeters, destinationProgre
   if (trip.trackingStatus === 'UNAVAILABLE') {
     return {
       status: 'UNAVAILABLE',
-      label: 'ETA unavailable',
+      label: 'ETA unavailable (GPS offline)',
       etaMinutes: null,
       etaRangeMinutes: null,
       destinationEtaMinutes: null,
@@ -75,8 +121,14 @@ export function calculateTripEta({ trip, pickupProgressMeters, destinationProgre
     };
   }
 
+  const gpsSpeed = trip.latestLocation?.speed;
+  const speedBucket =
+    typeof gpsSpeed === 'number' && Number.isFinite(gpsSpeed) && gpsSpeed > 1.5
+      ? Math.round(gpsSpeed)
+      : 'base';
+
   const tripId = trip._id.toString();
-  const cacheKey = `${tripId}:${Math.round(busProgressMeters / 100)}:${Math.round(pickupProgressMeters / 100)}`;
+  const cacheKey = `${tripId}:${Math.round(busProgressMeters / 100)}:${Math.round(pickupProgressMeters / 100)}:${speedBucket}`;
   const cached = etaCache.get(cacheKey);
   if (cached && Date.now() - cached.ts < env.ETA_REFRESH_INTERVAL_MS) {
     return cached.value;
@@ -91,7 +143,6 @@ export function calculateTripEta({ trip, pickupProgressMeters, destinationProgre
   );
 
   // Blend with live GPS speed only if valid and moving (> 1.5 m/s) to avoid div-by-zero
-  const gpsSpeed = trip.latestLocation?.speed;
   let effectiveSpeedMps = baselineSpeedMps;
   if (typeof gpsSpeed === 'number' && Number.isFinite(gpsSpeed) && gpsSpeed > 1.5) {
     const clampedGpsSpeed = Math.max(MIN_REALISTIC_SPEED_MPS, Math.min(MAX_REALISTIC_SPEED_MPS, gpsSpeed));
@@ -99,10 +150,9 @@ export function calculateTripEta({ trip, pickupProgressMeters, destinationProgre
   }
 
   const upcomingStopsCount = countUpcomingStops(
-    snapshot.stops,
+    snapshot,
     busProgressMeters,
     pickupProgressMeters,
-    totalDist,
   );
   const stopDelaySeconds = upcomingStopsCount * STOP_DWELL_SECONDS;
 

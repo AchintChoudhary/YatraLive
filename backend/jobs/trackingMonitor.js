@@ -22,7 +22,15 @@ export function startTrackingMonitor(io) {
 
       if (toDelayed.length > 0) {
         const ids = toDelayed.map((t) => t._id);
-        await Trip.updateMany({ _id: { $in: ids } }, { $set: { trackingStatus: 'DELAYED' } });
+        await Trip.updateMany(
+          {
+            _id: { $in: ids },
+            status: 'ACTIVE',
+            trackingStatus: 'LIVE',
+            lastUpdatedAt: { $lte: delayedCutoff, $gt: unavailableCutoff },
+          },
+          { $set: { trackingStatus: 'DELAYED' } },
+        );
         for (const t of toDelayed) {
           const tripId = t._id.toString();
           io.to(`trip:${tripId}`).emit('tracking:delayed', {
@@ -30,10 +38,11 @@ export function startTrackingMonitor(io) {
             trackingStatus: 'DELAYED',
             lastUpdatedAt: t.lastUpdatedAt,
           });
+          io.emit('search:invalidate', { reason: 'TRACKING_DELAYED', tripId });
         }
       }
 
-      // 2. LIVE/DELAYED -> UNAVAILABLE
+      // 2. LIVE/DELAYED -> UNAVAILABLE (atomic guard prevents overwriting newly restored LIVE trips)
       const toUnavailable = await Trip.find({
         status: 'ACTIVE',
         trackingStatus: { $in: ['LIVE', 'DELAYED'] },
@@ -42,19 +51,28 @@ export function startTrackingMonitor(io) {
 
       if (toUnavailable.length > 0) {
         const ids = toUnavailable.map((t) => t._id);
-        await Trip.updateMany({ _id: { $in: ids } }, { $set: { trackingStatus: 'UNAVAILABLE' } });
-        await PassengerTrackingHistory.updateMany(
-          { tripId: { $in: ids }, status: 'TRACKING' },
-          { $set: { status: 'TRACKING_UNAVAILABLE' } },
+        const updateRes = await Trip.updateMany(
+          {
+            _id: { $in: ids },
+            status: 'ACTIVE',
+            lastUpdatedAt: { $lte: unavailableCutoff },
+          },
+          { $set: { trackingStatus: 'UNAVAILABLE' } },
         );
-        for (const t of toUnavailable) {
-          const tripId = t._id.toString();
-          io.to(`trip:${tripId}`).emit('tracking:unavailable', {
-            tripId,
-            trackingStatus: 'UNAVAILABLE',
-            lastUpdatedAt: t.lastUpdatedAt,
-          });
-          io.emit('search:invalidate', { reason: 'TRACKING_UNAVAILABLE', tripId });
+        if (updateRes.modifiedCount > 0) {
+          await PassengerTrackingHistory.updateMany(
+            { tripId: { $in: ids }, status: 'TRACKING' },
+            { $set: { status: 'TRACKING_UNAVAILABLE' } },
+          );
+          for (const t of toUnavailable) {
+            const tripId = t._id.toString();
+            io.to(`trip:${tripId}`).emit('tracking:unavailable', {
+              tripId,
+              trackingStatus: 'UNAVAILABLE',
+              lastUpdatedAt: t.lastUpdatedAt,
+            });
+            io.emit('search:invalidate', { reason: 'TRACKING_UNAVAILABLE', tripId });
+          }
         }
       }
 

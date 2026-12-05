@@ -15,11 +15,8 @@ export async function startPassengerTracking({ passengerId, tripId, pickupLocati
   if (trip.status !== 'ACTIVE') {
     throw new AppError('This bus trip has already ended', 409, 'TRIP_ENDED');
   }
-  if (trip.trackingStatus === 'UNAVAILABLE') {
-    throw new AppError('Live GPS tracking is currently unavailable for this bus', 409, 'TRACKING_UNAVAILABLE');
-  }
 
-  // Revalidate route match before opening live tracking
+  // Revalidate route match before opening live tracking (allow tracking even if temporarily unavailable or already passed)
   const match = evaluateTripMatch(
     trip,
     { lat: pickupLocation.coordinates[1], lng: pickupLocation.coordinates[0] },
@@ -28,7 +25,7 @@ export async function startPassengerTracking({ passengerId, tripId, pickupLocati
 
   if (!match) {
     throw new AppError(
-      'This bus no longer matches your pickup and destination along its active route',
+      'This bus does not serve your requested route direction',
       409,
       'ROUTE_MATCH_INVALID',
     );
@@ -89,7 +86,7 @@ export async function startPassengerTracking({ passengerId, tripId, pickupLocati
 export async function getActiveTracking(passengerId) {
   const tracking = await PassengerTrackingHistory.findOne({
     passengerId,
-    status: 'TRACKING',
+    status: { $in: ['TRACKING', 'TRACKING_UNAVAILABLE'] },
   })
     .populate('busId', 'busName registrationNumber ownershipVerificationStatus')
     .sort({ trackingStartedAt: -1 });
@@ -106,6 +103,11 @@ export async function getActiveTracking(passengerId) {
     tracking.trackingEndedAt = trip?.endedAt || new Date();
     await tracking.save();
     return null;
+  }
+
+  if (trip.trackingStatus !== 'UNAVAILABLE' && tracking.status === 'TRACKING_UNAVAILABLE') {
+    tracking.status = 'TRACKING';
+    await tracking.save();
   }
 
   const match = evaluateTripMatch(

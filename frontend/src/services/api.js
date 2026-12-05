@@ -5,6 +5,8 @@ export const API_BASE_URL =
 
 let accessToken = null;
 let refreshPromise = null;
+let lastRefreshData = null;
+let lastRefreshAt = 0;
 let onSessionExpiredCallback = null;
 
 export function setAccessToken(token) {
@@ -17,6 +19,43 @@ export function getAccessToken() {
 
 export function setOnSessionExpired(cb) {
   onSessionExpiredCallback = cb;
+}
+
+export function clearRefreshCache() {
+  lastRefreshData = null;
+  lastRefreshAt = 0;
+}
+
+/**
+ * Single-flight session refresh shared between AuthContext startup and 401 interceptor
+ * so rotated refresh tokens are never sent twice concurrently (e.g. under React StrictMode).
+ */
+export async function refreshAuthSession() {
+  if (lastRefreshData && Date.now() - lastRefreshAt < 1500) {
+    setAccessToken(lastRefreshData.accessToken || null);
+    return lastRefreshData;
+  }
+
+  if (!refreshPromise) {
+    refreshPromise = axios
+      .post(`${API_BASE_URL}/auth/refresh`, {}, { withCredentials: true })
+      .then((res) => {
+        const data = res.data?.data || {};
+        setAccessToken(data.accessToken || null);
+        lastRefreshData = data;
+        lastRefreshAt = Date.now();
+        return data;
+      })
+      .catch((err) => {
+        clearRefreshCache();
+        throw err;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+
+  return refreshPromise;
 }
 
 const api = axios.create({
@@ -56,22 +95,15 @@ api.interceptors.response.use(
     ) {
       originalRequest._retry = true;
       try {
-        if (!refreshPromise) {
-          refreshPromise = axios
-            .post(`${API_BASE_URL}/auth/refresh`, {}, { withCredentials: true })
-            .then((res) => {
-              const newToken = res.data?.data?.accessToken;
-              setAccessToken(newToken || null);
-              return newToken;
-            })
-            .finally(() => {
-              refreshPromise = null;
-            });
-        }
-
-        const newToken = await refreshPromise;
-        if (newToken) {
-          originalRequest.headers.Authorization = `Bearer ${newToken}`;
+        // Force a fresh token if the current token is already expired
+        clearRefreshCache();
+        const data = await refreshAuthSession();
+        if (data?.accessToken) {
+          if (typeof originalRequest.headers?.set === 'function') {
+            originalRequest.headers.set('Authorization', `Bearer ${data.accessToken}`);
+          } else {
+            originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
+          }
           return api(originalRequest);
         }
       } catch {

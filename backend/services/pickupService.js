@@ -25,9 +25,11 @@ export async function createPickupRequest({ passengerId, tripId, pickupLocation,
         },
   );
 
-  if (!match) {
+  if (!match || !match.canRequestPickup) {
     throw new AppError(
-      'Pickup location is not eligible along this bus route',
+      match?.availabilityStatus === 'ALREADY_PASSED'
+        ? 'Cannot request pickup: this bus has already passed your boarding point'
+        : 'Pickup location is not eligible along this bus route',
       400,
       'INELIGIBLE_PICKUP',
     );

@@ -1,5 +1,6 @@
 import Trip from '../models/Trip.js';
 import LocationHistory from '../models/LocationHistory.js';
+import PassengerTrackingHistory from '../models/PassengerTrackingHistory.js';
 import { AppError } from '../utils/apiResponse.js';
 import {
   haversineDistanceMeters,
@@ -160,6 +161,13 @@ export async function processDriverLocationUpdate({
     timestamp: gpsTime,
     sequenceNumber,
   });
+
+  if (trip.trackingStatus !== 'LIVE') {
+    await PassengerTrackingHistory.updateMany(
+      { tripId: updatedTrip._id, status: 'TRACKING_UNAVAILABLE' },
+      { $set: { status: 'TRACKING' } },
+    );
+  }
 
   return {
     trip: updatedTrip,

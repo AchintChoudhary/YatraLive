@@ -11,12 +11,8 @@ import {
   LogOut,
   Menu,
   X,
-  Wifi,
-  WifiOff,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
-import { useSocket } from '../hooks/useSocket';
-import { useGeolocation } from '../hooks/useGeolocation';
 
 const NAV_ITEMS = [
   { to: '/driver/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -30,8 +26,6 @@ const NAV_ITEMS = [
 
 export default function DriverLayout() {
   const { user, logout } = useAuth();
-  const { connected } = useSocket();
-  const { isOnline } = useGeolocation();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -122,28 +116,6 @@ export default function DriverLayout() {
             </button>
             <span className="text-sm font-medium text-[#64748B] hidden sm:inline">
               Driver Account: <strong className="text-[#0F172A]">{user?.fullName}</strong>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <span
-              className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border ${
-                isOnline && connected
-                  ? 'bg-green-50 text-green-700 border-green-200'
-                  : 'bg-amber-50 text-amber-700 border-amber-200'
-              }`}
-            >
-              {isOnline && connected ? (
-                <>
-                  <Wifi className="w-3.5 h-3.5" />
-                  Live Connected
-                </>
-              ) : (
-                <>
-                  <WifiOff className="w-3.5 h-3.5" />
-                  {!isOnline ? 'Offline' : 'Reconnecting'}
-                </>
-              )}
             </span>
           </div>
         </header>

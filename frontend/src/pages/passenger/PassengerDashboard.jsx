@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, LocateFixed, Map as MapIcon, Navigation, History } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
@@ -13,7 +13,13 @@ import { formatDateTime } from '../../utils/formatters';
 
 export default function PassengerDashboard() {
   const { user } = useAuth();
-  const { currentLocation, requestCurrentLocation, isOnline } = useGeolocation();
+  const {
+    currentLocation,
+    isGpsUsable,
+    requestCurrentLocation,
+    checkPermissionAndSync,
+    isOnline,
+  } = useGeolocation();
   const navigate = useNavigate();
 
   const [pickup, setPickup] = useState(null);
@@ -21,9 +27,53 @@ export default function PassengerDashboard() {
   const [pickerTarget, setPickerTarget] = useState(null); // 'pickup' | 'destination'
   const [locating, setLocating] = useState(false);
   const [searchError, setSearchError] = useState(null);
+  const manualPickupTouchedRef = useRef(false);
+  const autoFilledCoordsRef = useRef(null);
 
   const [activeTracking, setActiveTracking] = useState(null);
   const [recentHistory, setRecentHistory] = useState([]);
+
+  useEffect(() => {
+    checkPermissionAndSync();
+  }, [checkPermissionAndSync]);
+
+  useEffect(() => {
+    if (isGpsUsable && searchError && /location|gps|permission/i.test(searchError)) {
+      setSearchError(null);
+    }
+  }, [isGpsUsable, searchError]);
+
+  // Automatically populate pickup when GPS is usable and user hasn't manually chosen a pickup
+  useEffect(() => {
+    if (!isGpsUsable || !currentLocation || manualPickupTouchedRef.current) return;
+    const coordKey = `${currentLocation.lat.toFixed(5)},${currentLocation.lng.toFixed(5)}`;
+    if (autoFilledCoordsRef.current === coordKey) return;
+    autoFilledCoordsRef.current = coordKey;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const rev = await locationService.reverseGeocode(currentLocation.lat, currentLocation.lng);
+        if (cancelled || manualPickupTouchedRef.current) return;
+        setPickup({
+          name: rev.name || 'Current Location',
+          address: rev.address || '',
+          coordinates: [currentLocation.lng, currentLocation.lat],
+        });
+      } catch {
+        if (cancelled || manualPickupTouchedRef.current) return;
+        setPickup({
+          name: 'Current Location',
+          address: `${currentLocation.lat.toFixed(4)}, ${currentLocation.lng.toFixed(4)}`,
+          coordinates: [currentLocation.lng, currentLocation.lat],
+        });
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isGpsUsable, currentLocation]);
 
   useEffect(() => {
     let mounted = true;
@@ -48,8 +98,9 @@ export default function PassengerDashboard() {
   const handleUseCurrentLocation = async () => {
     setLocating(true);
     setSearchError(null);
+    manualPickupTouchedRef.current = false;
     try {
-      const loc = await requestCurrentLocation();
+      const loc = await requestCurrentLocation({ maximumAge: 0 });
       try {
         const rev = await locationService.reverseGeocode(loc.lat, loc.lng);
         setPickup({
@@ -143,7 +194,10 @@ export default function PassengerDashboard() {
               required
               placeholder="Enter pickup stop, town, or area..."
               value={pickup}
-              onSelect={setPickup}
+              onSelect={(loc) => {
+                manualPickupTouchedRef.current = true;
+                setPickup(loc);
+              }}
               biasCoords={currentLocation}
               rightAction={
                 <button
@@ -236,8 +290,12 @@ export default function PassengerDashboard() {
         title={pickerTarget === 'pickup' ? 'Select Pickup Location' : 'Select Destination'}
         onClose={() => setPickerTarget(null)}
         onConfirm={(loc) => {
-          if (pickerTarget === 'pickup') setPickup(loc);
-          else setDestination(loc);
+          if (pickerTarget === 'pickup') {
+            manualPickupTouchedRef.current = true;
+            setPickup(loc);
+          } else {
+            setDestination(loc);
+          }
         }}
       />
     </div>
