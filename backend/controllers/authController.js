@@ -96,7 +96,6 @@ export async function me(req, res) {
     message: 'Profile retrieved',
     data: {
       user: req.user.toSafeObject(),
-      otpEnabled: env.OTP_ENABLED,
     },
   });
 }
@@ -123,42 +122,6 @@ export async function changePassword(req, res, next) {
       message: 'Password changed successfully. Please login again.',
       data: {},
     });
-  } catch (err) {
-    return next(err);
-  }
-}
-
-export async function sendOtp(req, res, next) {
-  try {
-    const data = await authService.sendOtp(req.body);
-    return sendSuccess(res, { statusCode: 200, message: 'OTP sent successfully', data });
-  } catch (err) {
-    return next(err);
-  }
-}
-
-export async function verifyOtp(req, res, next) {
-  try {
-    const user = await authService.verifyOtp(req.body);
-    return sendSuccess(res, { statusCode: 200, message: 'Mobile number verified', data: { user } });
-  } catch (err) {
-    return next(err);
-  }
-}
-
-export async function forgotPassword(req, res, next) {
-  try {
-    const data = await authService.sendOtp(req.body);
-    return sendSuccess(res, { statusCode: 200, message: 'Password reset OTP sent', data });
-  } catch (err) {
-    return next(err);
-  }
-}
-
-export async function resetPassword(req, res, next) {
-  try {
-    await authService.resetPasswordWithOtp(req.body);
-    return sendSuccess(res, { statusCode: 200, message: 'Password reset successfully', data: {} });
   } catch (err) {
     return next(err);
   }

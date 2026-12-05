@@ -17,7 +17,7 @@ afterAll(async () => {
 
 describe('End-to-End Driver & Passenger Journey', () => {
   it('completes full driver trip lifecycle and passenger discovery, tracking, and history', async () => {
-    // 1. Driver registers
+    // 1. Driver registers directly without OTP
     const dReg = await request(app).post('/api/v1/auth/register').send({
       fullName: 'Suresh Patel',
       mobileNumber: '9876540001',

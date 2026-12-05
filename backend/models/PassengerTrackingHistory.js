@@ -19,6 +19,10 @@ const passengerTrackingHistorySchema = new mongoose.Schema(
       ref: 'Bus',
       required: true,
     },
+    busSnapshot: {
+      busName: { type: String, trim: true },
+      registrationNumber: { type: String, trim: true, uppercase: true },
+    },
     pickupLocation: {
       name: { type: String, required: true, trim: true },
       address: { type: String, trim: true, default: '' },

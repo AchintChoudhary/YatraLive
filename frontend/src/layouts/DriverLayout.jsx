@@ -20,7 +20,7 @@ import { useGeolocation } from '../hooks/useGeolocation';
 
 const NAV_ITEMS = [
   { to: '/driver/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/driver/buses', label: 'My Buses', icon: BusFront },
+  { to: '/driver/buses', label: 'My Bus', icon: BusFront },
   { to: '/driver/routes', label: 'Routes', icon: RouteIcon },
   { to: '/driver/active-trip', label: 'Active Trip', icon: Navigation },
   { to: '/driver/pickup-requests', label: 'Pickup Requests', icon: Bell },

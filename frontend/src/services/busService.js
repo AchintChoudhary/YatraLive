@@ -14,7 +14,3 @@ export async function updateBus(id, payload) {
   const res = await api.patch(`/buses/${id}`, payload);
   return res.data.data.bus;
 }
-
-export async function deleteBus(id) {
-  await api.delete(`/buses/${id}`);
-}

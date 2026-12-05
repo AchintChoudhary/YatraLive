@@ -5,8 +5,19 @@ import { AppError, sendSuccess } from '../utils/apiResponse.js';
 export async function createBus(req, res, next) {
   try {
     const { busName, registrationNumber } = req.body;
-    const existing = await Bus.findOne({ registrationNumber });
-    if (existing) {
+
+    // Always derive driverId from authenticated user, never from request body
+    const existingDriverBus = await Bus.findOne({ driverId: req.auth.userId });
+    if (existingDriverBus) {
+      throw new AppError(
+        'You already have a registered bus. Please edit your existing bus.',
+        409,
+        'DRIVER_BUS_LIMIT_REACHED',
+      );
+    }
+
+    const existingReg = await Bus.findOne({ registrationNumber });
+    if (existingReg) {
       throw new AppError(
         `A bus with registration number ${registrationNumber} is already registered`,
         409,
@@ -27,13 +38,33 @@ export async function createBus(req, res, next) {
       data: { bus },
     });
   } catch (err) {
+    if (err && err.code === 11000) {
+      if (err.keyPattern?.driverId) {
+        return next(
+          new AppError(
+            'You already have a registered bus. Please edit your existing bus.',
+            409,
+            'DRIVER_BUS_LIMIT_REACHED',
+          ),
+        );
+      }
+      if (err.keyPattern?.registrationNumber) {
+        return next(
+          new AppError(
+            'A bus with this registration number is already registered',
+            409,
+            'DUPLICATE_REGISTRATION',
+          ),
+        );
+      }
+    }
     return next(err);
   }
 }
 
 export async function getMyBuses(req, res, next) {
   try {
-    const buses = await Bus.find({ driverId: req.auth.userId }).sort({ createdAt: -1 });
+    const buses = await Bus.find({ driverId: req.auth.userId }).sort({ createdAt: -1 }).limit(1);
     return sendSuccess(res, {
       message: 'Buses retrieved',
       data: { buses },
@@ -81,7 +112,10 @@ export async function updateBus(req, res, next) {
     }
 
     if (req.body.registrationNumber && req.body.registrationNumber !== bus.registrationNumber) {
-      const dup = await Bus.findOne({ registrationNumber: req.body.registrationNumber, _id: { $ne: bus._id } });
+      const dup = await Bus.findOne({
+        registrationNumber: req.body.registrationNumber,
+        _id: { $ne: bus._id },
+      });
       if (dup) {
         throw new AppError(
           `Registration number ${req.body.registrationNumber} is already registered`,
@@ -103,35 +137,25 @@ export async function updateBus(req, res, next) {
       data: { bus },
     });
   } catch (err) {
+    if (err && err.code === 11000 && err.keyPattern?.registrationNumber) {
+      return next(
+        new AppError(
+          'A bus with this registration number is already registered',
+          409,
+          'DUPLICATE_REGISTRATION',
+        ),
+      );
+    }
     return next(err);
   }
 }
 
 export async function deleteBus(req, res, next) {
-  try {
-    const bus = await Bus.findById(req.params.id);
-    if (!bus) {
-      throw new AppError('Bus not found', 404, 'BUS_NOT_FOUND');
-    }
-    if (bus.driverId.toString() !== req.auth.userId) {
-      throw new AppError('You are not authorized to delete this bus', 403, 'FORBIDDEN');
-    }
-
-    const activeTrip = await Trip.exists({ busId: bus._id, status: 'ACTIVE' });
-    if (activeTrip) {
-      throw new AppError(
-        'Cannot delete a bus while an active trip is running',
-        409,
-        'BUS_IN_ACTIVE_TRIP',
-      );
-    }
-
-    await bus.deleteOne();
-    return sendSuccess(res, {
-      message: 'Bus deleted successfully',
-      data: {},
-    });
-  } catch (err) {
-    return next(err);
-  }
+  return next(
+    new AppError(
+      'Bus deletion is disabled. Please edit your existing bus details instead.',
+      403,
+      'BUS_DELETION_DISABLED',
+    ),
+  );
 }

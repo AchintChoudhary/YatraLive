@@ -8,9 +8,6 @@ import {
   loginSchema,
   updateProfileSchema,
   changePasswordSchema,
-  otpSendSchema,
-  otpVerifySchema,
-  resetPasswordSchema,
 } from '../validators/authValidator.js';
 
 const router = Router();
@@ -23,10 +20,5 @@ router.post('/logout', authController.logout);
 router.get('/me', authenticate, authController.me);
 router.patch('/profile', authenticate, validateBody(updateProfileSchema), authController.updateProfile);
 router.patch('/change-password', authenticate, validateBody(changePasswordSchema), authController.changePassword);
-
-router.post('/otp/send', authRateLimiter, validateBody(otpSendSchema), authController.sendOtp);
-router.post('/otp/verify', authRateLimiter, validateBody(otpVerifySchema), authController.verifyOtp);
-router.post('/forgot-password', authRateLimiter, validateBody(otpSendSchema), authController.forgotPassword);
-router.post('/reset-password', authRateLimiter, validateBody(resetPasswordSchema), authController.resetPassword);
 
 export default router;

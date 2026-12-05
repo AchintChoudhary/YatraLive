@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -7,6 +7,7 @@ import { ArrowLeft, BusFront } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import * as busService from '../../services/busService';
 import { extractErrorMessage } from '../../services/api';
+import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 
 const addBusSchema = z.object({
   busName: z.string().trim().min(2, 'Bus name must be at least 2 characters').max(100),
@@ -23,7 +24,28 @@ const addBusSchema = z.object({
 export default function AddBus() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [checkingExisting, setCheckingExisting] = useState(true);
   const [serverError, setServerError] = useState(null);
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const existing = await busService.getMyBuses();
+        if (mounted && existing.length > 0) {
+          navigate('/driver/buses', { replace: true });
+          return;
+        }
+      } catch {
+        // Proceed to form if check fails; backend still enforces 1-bus limit
+      } finally {
+        if (mounted) setCheckingExisting(false);
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [navigate]);
 
   const {
     register,
@@ -37,11 +59,19 @@ export default function AddBus() {
     setServerError(null);
     try {
       await busService.createBus(values);
-      navigate('/driver/buses');
+      navigate('/driver/buses', { replace: true });
     } catch (err) {
+      if (err.response?.data?.code === 'DRIVER_BUS_LIMIT_REACHED') {
+        navigate('/driver/buses', { replace: true });
+        return;
+      }
       setServerError(extractErrorMessage(err));
     }
   };
+
+  if (checkingExisting) {
+    return <LoadingSkeleton rows={2} />;
+  }
 
   return (
     <div className="max-w-xl space-y-5">
@@ -50,7 +80,7 @@ export default function AddBus() {
         className="inline-flex items-center gap-1.5 text-sm font-medium text-[#64748B] hover:text-[#0F172A]"
       >
         <ArrowLeft className="w-4 h-4" />
-        Back to My Buses
+        Back to My Bus
       </Link>
 
       <div className="bg-white rounded-xl border border-[#E2E8F0] p-6 space-y-5">
@@ -59,7 +89,7 @@ export default function AddBus() {
             <BusFront className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-semibold text-[#0F172A]">Register a Bus</h1>
+            <h1 className="text-xl font-semibold text-[#0F172A]">Register Your Bus</h1>
             <p className="text-xs text-[#64748B]">
               Registration format validation does not imply official ownership verification
             </p>

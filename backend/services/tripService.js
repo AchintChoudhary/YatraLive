@@ -83,6 +83,10 @@ export async function startTrip({ driverId, busId, routeId, location }) {
     const trip = await Trip.create({
       driverId,
       busId,
+      busSnapshot: {
+        busName: bus.busName,
+        registrationNumber: bus.registrationNumber,
+      },
       routeId,
       confirmedRouteSnapshot: snapshot,
       status: 'ACTIVE',

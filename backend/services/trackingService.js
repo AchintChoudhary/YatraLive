@@ -50,6 +50,11 @@ export async function startPassengerTracking({ passengerId, tripId, pickupLocati
       passengerId,
       tripId: trip._id,
       busId: trip.busId._id || trip.busId,
+      busSnapshot: {
+        busName: trip.busSnapshot?.busName || trip.busId?.busName,
+        registrationNumber:
+          trip.busSnapshot?.registrationNumber || trip.busId?.registrationNumber,
+      },
       pickupLocation: {
         name: pickupLocation.name,
         address: pickupLocation.address || '',

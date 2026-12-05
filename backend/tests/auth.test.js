@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import request from 'supertest';
+import bcrypt from 'bcryptjs';
+import mongoose from 'mongoose';
 import app from '../app.js';
+import User from '../models/User.js';
+import { socketAuthMiddleware } from '../sockets/socketAuth.js';
 import { setupTestDB, clearTestDB, teardownTestDB } from './setup.js';
 
 beforeAll(async () => {
@@ -15,9 +19,9 @@ afterAll(async () => {
   await teardownTestDB();
 });
 
-describe('Authentication & Session Management', () => {
-  it('registers a driver with normalized Indian mobile number and prevents duplicate account', async () => {
-    const res = await request(app).post('/api/v1/auth/register').send({
+describe('Authentication, Sessions & Role Authorization', () => {
+  it('registers and logs in a driver directly without OTP and prevents duplicate mobile numbers', async () => {
+    const regRes = await request(app).post('/api/v1/auth/register').send({
       fullName: 'Ramesh Kumar',
       mobileNumber: '98765 43210',
       password: 'Password123',
@@ -25,11 +29,10 @@ describe('Authentication & Session Management', () => {
       role: 'DRIVER',
     });
 
-    expect(res.status).toBe(201);
-    expect(res.body.success).toBe(true);
-    expect(res.body.data.user.mobileNumber).toBe('+919876543210');
-    expect(res.body.data.user.passwordHash).toBeUndefined();
-    expect(res.body.data.accessToken).toBeTruthy();
+    expect(regRes.status).toBe(201);
+    expect(regRes.body.data.user.mobileNumber).toBe('+919876543210');
+    expect(regRes.body.data.user.passwordHash).toBeUndefined();
+    expect(regRes.body.data.accessToken).toBeTruthy();
 
     const dup = await request(app).post('/api/v1/auth/register').send({
       fullName: 'Ramesh Duplicate',
@@ -40,16 +43,53 @@ describe('Authentication & Session Management', () => {
     });
     expect(dup.status).toBe(409);
     expect(dup.body.code).toBe('DUPLICATE_ACCOUNT');
+
+    const loginRes = await request(app).post('/api/v1/auth/login').send({
+      mobileNumber: '9876543210',
+      password: 'Password123',
+      role: 'DRIVER',
+    });
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.body.data.accessToken).toBeTruthy();
   });
 
-  it('rejects invalid login and enforces role-based authorization', async () => {
-    await request(app).post('/api/v1/auth/register').send({
+  it('allows existing legacy unverified driver records in MongoDB to log in normally', async () => {
+    const passwordHash = await bcrypt.hash('Password123', 10);
+    await mongoose.connection.collection('users').insertOne({
+      fullName: 'Legacy Driver',
+      mobileNumber: '+919876500099',
+      passwordHash,
+      role: 'DRIVER',
+      mobileVerified: false,
+      verificationStatus: 'UNVERIFIED',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    const loginRes = await request(app).post('/api/v1/auth/login').send({
+      mobileNumber: '9876500099',
+      password: 'Password123',
+      role: 'DRIVER',
+    });
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.body.data.accessToken).toBeTruthy();
+
+    const busesRes = await request(app)
+      .get('/api/v1/buses/my-buses')
+      .set('Authorization', `Bearer ${loginRes.body.data.accessToken}`);
+    expect(busesRes.status).toBe(200);
+  });
+
+  it('registers and logs in passengers without OTP, enforces role authorization and Socket.IO auth', async () => {
+    const pReg = await request(app).post('/api/v1/auth/register').send({
       fullName: 'Anita Sharma',
       mobileNumber: '9876500001',
       password: 'Password123',
       confirmPassword: 'Password123',
       role: 'PASSENGER',
     });
+    expect(pReg.status).toBe(201);
+    expect(pReg.body.data.accessToken).toBeTruthy();
 
     const badLogin = await request(app).post('/api/v1/auth/login').send({
       mobileNumber: '9876500001',
@@ -66,16 +106,28 @@ describe('Authentication & Session Management', () => {
     expect(goodLogin.status).toBe(200);
     const token = goodLogin.body.data.accessToken;
 
-    // Passenger cannot access driver-only bus creation endpoint
     const forbidden = await request(app)
       .post('/api/v1/buses')
       .set('Authorization', `Bearer ${token}`)
       .send({ busName: 'Test Bus', registrationNumber: 'MP09AB1234' });
     expect(forbidden.status).toBe(403);
 
-    // Unauthenticated request fails
     const unauth = await request(app).get('/api/v1/auth/me');
     expect(unauth.status).toBe(401);
+
+    await new Promise((resolve) => {
+      socketAuthMiddleware({ handshake: { auth: { token } } }, (err) => {
+        expect(err).toBeUndefined();
+        resolve();
+      });
+    });
+
+    await new Promise((resolve) => {
+      socketAuthMiddleware({ handshake: { auth: { token: 'invalid-token' } } }, (err) => {
+        expect(err).toBeTruthy();
+        resolve();
+      });
+    });
   });
 
   it('supports refresh token rotation and revokes session on logout', async () => {

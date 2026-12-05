@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { UserRound, Shield, CheckCircle2, LogOut } from 'lucide-react';
+import { UserRound, CheckCircle2, LogOut } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import * as authService from '../../services/authService';
 import { extractErrorMessage } from '../../services/api';
@@ -101,18 +101,9 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#F1F5F9] text-sm">
-          <div>
-            <p className="text-xs text-[#64748B]">Account Role</p>
-            <p className="font-medium text-[#0F172A]">{user?.role}</p>
-          </div>
-          <div>
-            <p className="text-xs text-[#64748B]">Mobile Verification Status</p>
-            <p className="font-medium text-[#0F172A] inline-flex items-center gap-1.5">
-              <Shield className="w-4 h-4 text-[#64748B]" />
-              {user?.verificationStatus === 'MOBILE_VERIFIED' ? 'Mobile Verified' : 'Unverified'}
-            </p>
-          </div>
+        <div className="pt-2 border-t border-[#F1F5F9] text-sm">
+          <p className="text-xs text-[#64748B]">Account Role</p>
+          <p className="font-medium text-[#0F172A]">{user?.role}</p>
         </div>
       </div>
 

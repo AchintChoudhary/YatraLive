@@ -6,7 +6,7 @@ const busSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
-      index: true,
+      unique: true,
     },
     busName: {
       type: String,
@@ -33,7 +33,6 @@ const busSchema = new mongoose.Schema(
 );
 
 busSchema.index({ registrationNumber: 1 }, { unique: true });
-busSchema.index({ driverId: 1, createdAt: -1 });
 
 const Bus = mongoose.model('Bus', busSchema);
 export default Bus;

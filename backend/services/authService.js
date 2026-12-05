@@ -1,16 +1,12 @@
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import axios from 'axios';
 import env from '../config/env.js';
 import User from '../models/User.js';
 import Session from '../models/Session.js';
 import { AppError } from '../utils/apiResponse.js';
 
 const BCRYPT_ROUNDS = 10;
-const OTP_EXPIRY_MS = 5 * 60 * 1000;
-const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
-const MAX_OTP_ATTEMPTS = 5;
 
 function hashToken(token) {
   return crypto.createHash('sha256').update(token).digest('hex');
@@ -84,8 +80,6 @@ export async function registerUser({ fullName, mobileNumber, password, role }, m
     mobileNumber,
     passwordHash,
     role,
-    mobileVerified: false,
-    verificationStatus: 'UNVERIFIED',
   });
 
   const { accessToken, refreshToken } = await createSessionAndTokens(user, meta);
@@ -137,7 +131,6 @@ export async function refreshSession(rawRefreshToken, meta = {}) {
   }
 
   if (session.revokedAt) {
-    // Possible refresh token reuse — revoke all active sessions for this user
     await Session.updateMany(
       { userId: session.userId, revokedAt: null },
       { $set: { revokedAt: new Date() } },
@@ -156,7 +149,6 @@ export async function refreshSession(rawRefreshToken, meta = {}) {
     throw new AppError('User account not found', 401, 'UNAUTHORIZED');
   }
 
-  // Rotate refresh token: revoke old session and create a fresh one
   session.revokedAt = new Date();
   await session.save();
 
@@ -189,7 +181,7 @@ export async function updateUserProfile(userId, { fullName }) {
   const user = await User.findByIdAndUpdate(
     userId,
     { $set: { fullName } },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   );
   if (!user) {
     throw new AppError('User not found', 404, 'USER_NOT_FOUND');
@@ -208,104 +200,6 @@ export async function changeUserPassword(userId, { currentPassword, newPassword 
     throw new AppError('Current password is incorrect', 400, 'INVALID_CURRENT_PASSWORD');
   }
 
-  user.passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
-  await user.save();
-
-  // Revoke all existing sessions so other devices must re-authenticate
-  await Session.updateMany(
-    { userId: user._id, revokedAt: null },
-    { $set: { revokedAt: new Date() } },
-  );
-}
-
-function ensureOtpEnabled() {
-  if (!env.OTP_ENABLED) {
-    throw new AppError(
-      'OTP verification is disabled on this server (OTP_ENABLED=false)',
-      400,
-      'OTP_DISABLED',
-    );
-  }
-  if (!env.SMS_PROVIDER_URL || !env.SMS_PROVIDER_API_KEY) {
-    throw new AppError(
-      'SMS provider is not configured for OTP delivery',
-      503,
-      'SMS_PROVIDER_UNCONFIGURED',
-    );
-  }
-}
-
-export async function sendOtp({ mobileNumber, role }) {
-  ensureOtpEnabled();
-
-  const user = await User.findOne({ mobileNumber, role }).select('+otpLastSentAt');
-  if (!user) {
-    throw new AppError('Account not found for this mobile number and role', 404, 'USER_NOT_FOUND');
-  }
-
-  if (user.otpLastSentAt && Date.now() - user.otpLastSentAt.getTime() < OTP_RESEND_COOLDOWN_MS) {
-    throw new AppError('Please wait before requesting another OTP', 429, 'OTP_COOLDOWN');
-  }
-
-  const otpCode = String(crypto.randomInt(100000, 999999));
-  user.otpCodeHash = hashToken(otpCode);
-  user.otpExpiresAt = new Date(Date.now() + OTP_EXPIRY_MS);
-  user.otpAttempts = 0;
-  user.otpLastSentAt = new Date();
-  await user.save();
-
-  await axios.post(
-    env.SMS_PROVIDER_URL,
-    {
-      to: mobileNumber,
-      message: `Your verification code is ${otpCode}. Valid for 5 minutes.`,
-    },
-    {
-      headers: { Authorization: `Bearer ${env.SMS_PROVIDER_API_KEY}` },
-      timeout: 8000,
-    },
-  );
-
-  return { sent: true, expiresInSeconds: OTP_EXPIRY_MS / 1000 };
-}
-
-export async function verifyOtp({ mobileNumber, role, otp }) {
-  ensureOtpEnabled();
-
-  const user = await User.findOne({ mobileNumber, role }).select('+otpCodeHash +otpExpiresAt +otpAttempts');
-  if (!user || !user.otpCodeHash || !user.otpExpiresAt) {
-    throw new AppError('No active OTP found. Please request a new code.', 400, 'OTP_NOT_FOUND');
-  }
-
-  if (user.otpExpiresAt <= new Date()) {
-    throw new AppError('OTP has expired. Please request a new code.', 400, 'OTP_EXPIRED');
-  }
-
-  if (user.otpAttempts >= MAX_OTP_ATTEMPTS) {
-    throw new AppError('Maximum OTP attempts exceeded. Request a new code.', 429, 'OTP_ATTEMPTS_EXCEEDED');
-  }
-
-  if (user.otpCodeHash !== hashToken(otp)) {
-    user.otpAttempts += 1;
-    await user.save();
-    throw new AppError('Invalid OTP code', 400, 'INVALID_OTP');
-  }
-
-  user.mobileVerified = true;
-  user.verificationStatus = 'MOBILE_VERIFIED';
-  user.otpCodeHash = null;
-  user.otpExpiresAt = null;
-  user.otpAttempts = 0;
-  await user.save();
-
-  return user.toSafeObject();
-}
-
-export async function resetPasswordWithOtp({ mobileNumber, role, otp, newPassword }) {
-  ensureOtpEnabled();
-  await verifyOtp({ mobileNumber, role, otp });
-
-  const user = await User.findOne({ mobileNumber, role }).select('+passwordHash');
   user.passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
   await user.save();
 

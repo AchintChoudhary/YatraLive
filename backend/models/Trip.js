@@ -12,6 +12,10 @@ const tripSchema = new mongoose.Schema(
       ref: 'Bus',
       required: true,
     },
+    busSnapshot: {
+      busName: { type: String, trim: true },
+      registrationNumber: { type: String, trim: true, uppercase: true },
+    },
     routeId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Route',

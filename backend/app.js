@@ -55,7 +55,6 @@ app.get('/api/v1/health', (req, res) => {
     data: {
       status: 'ok',
       environment: env.NODE_ENV,
-      otpEnabled: env.OTP_ENABLED,
       timestamp: new Date().toISOString(),
     },
   });

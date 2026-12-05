@@ -5,7 +5,6 @@ import { useAuth } from '../../hooks/useAuth';
 import { useGeolocation } from '../../hooks/useGeolocation';
 import * as locationService from '../../services/locationService';
 import * as passengerService from '../../services/passengerService';
-import { extractErrorMessage } from '../../services/api';
 import LocationPermissionBanner from '../../components/common/LocationPermissionBanner';
 import LocationAutocompleteInput from '../../components/common/LocationAutocompleteInput';
 import LocationPicker from '../../components/maps/LocationPicker';

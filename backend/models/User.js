@@ -24,35 +24,6 @@ const userSchema = new mongoose.Schema(
       enum: ['DRIVER', 'PASSENGER'],
       required: true,
     },
-    mobileVerified: {
-      type: Boolean,
-      default: false,
-    },
-    verificationStatus: {
-      type: String,
-      enum: ['UNVERIFIED', 'MOBILE_VERIFIED'],
-      default: 'UNVERIFIED',
-    },
-    otpCodeHash: {
-      type: String,
-      select: false,
-      default: null,
-    },
-    otpExpiresAt: {
-      type: Date,
-      select: false,
-      default: null,
-    },
-    otpAttempts: {
-      type: Number,
-      select: false,
-      default: 0,
-    },
-    otpLastSentAt: {
-      type: Date,
-      select: false,
-      default: null,
-    },
   },
   {
     timestamps: true,
@@ -67,8 +38,6 @@ userSchema.methods.toSafeObject = function toSafeObject() {
     fullName: this.fullName,
     mobileNumber: this.mobileNumber,
     role: this.role,
-    mobileVerified: this.mobileVerified,
-    verificationStatus: this.verificationStatus,
     createdAt: this.createdAt,
     updatedAt: this.updatedAt,
   };

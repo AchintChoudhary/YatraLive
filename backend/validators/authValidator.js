@@ -68,27 +68,3 @@ export const changePasswordSchema = z
     message: 'New passwords do not match',
     path: ['confirmNewPassword'],
   });
-
-export const otpSendSchema = z.object({
-  mobileNumber: mobileField,
-  role: z.enum(['DRIVER', 'PASSENGER']),
-});
-
-export const otpVerifySchema = z.object({
-  mobileNumber: mobileField,
-  role: z.enum(['DRIVER', 'PASSENGER']),
-  otp: z.string().trim().regex(/^\d{6}$/, 'OTP must be a 6-digit code'),
-});
-
-export const resetPasswordSchema = z
-  .object({
-    mobileNumber: mobileField,
-    role: z.enum(['DRIVER', 'PASSENGER']),
-    otp: z.string().trim().regex(/^\d{6}$/, 'OTP must be a 6-digit code'),
-    newPassword: passwordField,
-    confirmNewPassword: z.string(),
-  })
-  .refine((data) => data.newPassword === data.confirmNewPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmNewPassword'],
-  });

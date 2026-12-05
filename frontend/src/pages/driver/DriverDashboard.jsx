@@ -29,12 +29,11 @@ export default function DriverDashboard() {
   const { activeTrip, loading: loadingTrip } = useActiveTrip(true);
   const navigate = useNavigate();
 
-  const [buses, setBuses] = useState([]);
+  const [registeredBus, setRegisteredBus] = useState(null);
   const [routes, setRoutes] = useState([]);
   const [recentTrips, setRecentTrips] = useState([]);
   const [loadingData, setLoadingData] = useState(true);
 
-  const [selectedBusId, setSelectedBusId] = useState('');
   const [selectedRouteId, setSelectedRouteId] = useState('');
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState(null);
@@ -49,10 +48,9 @@ export default function DriverDashboard() {
           tripService.getTripHistory(1, 5),
         ]);
         if (!mounted) return;
-        setBuses(b);
+        setRegisteredBus(b[0] || null);
         setRoutes(r);
         setRecentTrips(h.trips || []);
-        if (b.length > 0) setSelectedBusId(b[0]._id);
         const confirmed = r.filter((rt) => rt.isConfirmed);
         if (confirmed.length > 0) setSelectedRouteId(confirmed[0]._id);
       } catch {
@@ -70,8 +68,12 @@ export default function DriverDashboard() {
 
   const handleStartTrip = async () => {
     setStartError(null);
-    if (!selectedBusId || !selectedRouteId) {
-      setStartError('Please select both a registered bus and a confirmed route.');
+    if (!registeredBus) {
+      navigate('/driver/buses/add');
+      return;
+    }
+    if (!selectedRouteId) {
+      setStartError('Please select a confirmed route.');
       return;
     }
 
@@ -86,7 +88,7 @@ export default function DriverDashboard() {
         return;
       }
       await tripService.startTrip({
-        busId: selectedBusId,
+        busId: registeredBus._id,
         routeId: selectedRouteId,
         location: loc,
       });
@@ -166,38 +168,33 @@ export default function DriverDashboard() {
 
           {loadingData ? (
             <LoadingSkeleton rows={1} />
-          ) : buses.length === 0 || confirmedRoutes.length === 0 ? (
+          ) : !registeredBus || confirmedRoutes.length === 0 ? (
             <div className="rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] p-4 text-sm text-[#64748B] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <span>
-                {buses.length === 0
-                  ? 'Register a bus first before starting a trip.'
+                {!registeredBus
+                  ? 'Register your bus first before starting a trip.'
                   : 'Create and confirm a road route before starting a trip.'}
               </span>
               <Link
-                to={buses.length === 0 ? '/driver/buses/add' : '/driver/routes/create'}
+                to={!registeredBus ? '/driver/buses/add' : '/driver/routes/create'}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1677FF] text-white text-xs font-semibold hover:bg-[#0958D9]"
               >
                 <Plus className="w-4 h-4" />
-                {buses.length === 0 ? 'Add Bus' : 'Create Route'}
+                {!registeredBus ? 'Register Your Bus' : 'Create Route'}
               </Link>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
               <div>
                 <label className="block text-xs font-medium text-[#64748B] mb-1.5">
-                  Select Bus
+                  Registered Bus
                 </label>
-                <select
-                  value={selectedBusId}
-                  onChange={(e) => setSelectedBusId(e.target.value)}
-                  className="w-full h-11 px-3 rounded-lg border border-[#CBD5E1] bg-white text-sm text-[#0F172A]"
-                >
-                  {buses.map((b) => (
-                    <option key={b._id} value={b._id}>
-                      {b.busName} ({b.registrationNumber})
-                    </option>
-                  ))}
-                </select>
+                <div className="w-full h-11 px-3 rounded-lg border border-[#E2E8F0] bg-[#F5F7FA] text-sm text-[#0F172A] flex items-center justify-between">
+                  <span className="font-medium truncate">{registeredBus.busName}</span>
+                  <span className="text-xs font-mono text-[#64748B] ml-2 shrink-0">
+                    {registeredBus.registrationNumber}
+                  </span>
+                </div>
               </div>
 
               <div>
@@ -234,15 +231,19 @@ export default function DriverDashboard() {
       {/* Quick Actions */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Link
-          to="/driver/buses/add"
+          to={registeredBus ? '/driver/buses' : '/driver/buses/add'}
           className="bg-white rounded-xl border border-[#E2E8F0] p-4 hover:border-[#1677FF] transition-colors flex items-center gap-3.5"
         >
           <div className="w-10 h-10 rounded-lg bg-[#EAF2FF] text-[#1677FF] flex items-center justify-center shrink-0">
             <BusFront className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-[#0F172A]">Register Bus</p>
-            <p className="text-xs text-[#64748B]">{buses.length} registered</p>
+            <p className="text-sm font-semibold text-[#0F172A]">
+              {registeredBus ? 'My Bus' : 'Register Your Bus'}
+            </p>
+            <p className="text-xs text-[#64748B]">
+              {registeredBus ? registeredBus.registrationNumber : 'Not registered yet'}
+            </p>
           </div>
         </Link>
 

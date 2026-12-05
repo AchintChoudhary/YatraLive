@@ -2,7 +2,8 @@ import pino from 'pino';
 import env from '../config/env.js';
 
 const logger = pino({
-  level: env.NODE_ENV === 'test' ? 'silent' : env.NODE_ENV === 'production' ? 'info' : 'debug',
+  level: env.NODE_ENV === 'test' ? 'silent' : 'error',
+
   redact: {
     paths: [
       'req.headers.authorization',
@@ -12,7 +13,6 @@ const logger = pino({
       'refreshToken',
       'refreshTokenHash',
       'accessToken',
-      'otpCode',
       'GEOAPIFY_API_KEY',
     ],
     censor: '[REDACTED]',

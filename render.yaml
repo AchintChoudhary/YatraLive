@@ -12,8 +12,6 @@ services:
         value: production
       - key: TRUST_PROXY
         value: "1"
-      - key: OTP_ENABLED
-        value: "false"
       - key: MONGODB_URI
         sync: false
       - key: JWT_ACCESS_SECRET
