@@ -17,14 +17,18 @@ export function createSocketServer(httpServer) {
   io.use(socketAuthMiddleware);
 
   io.on('connection', (socket) => {
-    const userRoom = `user:${socket.user.userId}`;
-    socket.join(userRoom);
-    logger.debug({ userId: socket.user.userId, role: socket.user.role }, 'Socket connected');
+    if (socket.user) {
+      const userRoom = `user:${socket.user.userId}`;
+      socket.join(userRoom);
+      logger.debug({ userId: socket.user.userId, role: socket.user.role }, 'Socket connected');
+    } else {
+      logger.debug({ socketId: socket.id }, 'Guest socket connected');
+    }
 
     registerTripHandlers(io, socket);
 
     socket.on('disconnect', (reason) => {
-      logger.debug({ userId: socket.user.userId, reason }, 'Socket disconnected');
+      logger.debug({ userId: socket.user?.userId || 'guest', reason }, 'Socket disconnected');
     });
   });
 

@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useSearchParams } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
 import { LocationProvider } from './context/LocationContext';
@@ -7,13 +7,22 @@ import ProtectedRoute from './routes/ProtectedRoute';
 import DriverLayout from './layouts/DriverLayout';
 import PassengerLayout from './layouts/PassengerLayout';
 
-const LandingPage = lazy(() => import('./pages/LandingPage'));
+const Home = lazy(() => import('./pages/Home'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 const DriverLogin = lazy(() => import('./pages/auth/DriverLogin'));
 const DriverSignup = lazy(() => import('./pages/auth/DriverSignup'));
 const PassengerLogin = lazy(() => import('./pages/auth/PassengerLogin'));
 const PassengerSignup = lazy(() => import('./pages/auth/PassengerSignup'));
+
+function RoleAwareLogin() {
+  const [searchParams] = useSearchParams();
+  const role = (searchParams.get('role') || '').toLowerCase();
+  if (role === 'driver') {
+    return <DriverLogin />;
+  }
+  return <PassengerLogin />;
+}
 
 const DriverDashboard = lazy(() => import('./pages/driver/DriverDashboard'));
 const MyBuses = lazy(() => import('./pages/driver/MyBuses'));
@@ -49,9 +58,10 @@ export default function App() {
           <LocationProvider>
             <Suspense fallback={<PageFallback />}>
               <Routes>
-                <Route path="/" element={<LandingPage />} />
+                <Route path="/" element={<Home />} />
 
                 {/* Auth Routes */}
+                <Route path="/login" element={<RoleAwareLogin />} />
                 <Route path="/driver/login" element={<DriverLogin />} />
                 <Route path="/driver/signup" element={<DriverSignup />} />
                 <Route path="/passenger/login" element={<PassengerLogin />} />
@@ -78,21 +88,37 @@ export default function App() {
                   <Route path="profile" element={<ProfilePage />} />
                 </Route>
 
-                {/* Passenger Protected Routes */}
-                <Route
-                  path="/passenger"
-                  element={
-                    <ProtectedRoute allowedRoles={['PASSENGER']}>
-                      <PassengerLayout />
-                    </ProtectedRoute>
-                  }
-                >
+                {/* Passenger Public & Protected Routes */}
+                <Route path="/passenger" element={<PassengerLayout />}>
                   <Route path="dashboard" element={<PassengerDashboard />} />
+                  <Route path="search" element={<PassengerDashboard />} />
                   <Route path="available-buses" element={<AvailableBuses />} />
                   <Route path="live-tracking" element={<LiveTracking />} />
-                  <Route path="pickup-requests" element={<PassengerPickupRequests />} />
-                  <Route path="history" element={<TrackingHistory />} />
-                  <Route path="profile" element={<ProfilePage />} />
+                  <Route path="live-tracking/:tripId" element={<LiveTracking />} />
+                  <Route
+                    path="pickup-requests"
+                    element={
+                      <ProtectedRoute allowedRoles={['PASSENGER']}>
+                        <PassengerPickupRequests />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="history"
+                    element={
+                      <ProtectedRoute allowedRoles={['PASSENGER']}>
+                        <TrackingHistory />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="profile"
+                    element={
+                      <ProtectedRoute allowedRoles={['PASSENGER']}>
+                        <ProfilePage />
+                      </ProtectedRoute>
+                    }
+                  />
                 </Route>
 
                 <Route path="*" element={<NotFound />} />

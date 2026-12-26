@@ -33,7 +33,7 @@ export default function TripHistory() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold text-[#0F172A]">Trip History</h1>
+        <h1 className="text-2xl font-semibold text-[#1A1A1A]">Trip History</h1>
         <p className="text-sm text-[#64748B] mt-0.5">All past and active trips recorded on your account</p>
       </div>
 
@@ -48,14 +48,14 @@ export default function TripHistory() {
       ) : trips.length === 0 ? (
         <div className="bg-white rounded-xl border border-[#E2E8F0] p-8 text-center">
           <History className="w-10 h-10 text-[#94A3B8] mx-auto mb-3" />
-          <p className="text-base font-semibold text-[#0F172A]">No trip history yet</p>
+          <p className="text-base font-semibold text-[#1A1A1A]">No trip history yet</p>
           <p className="text-sm text-[#64748B] mt-1">Completed or interrupted trips will appear here.</p>
         </div>
       ) : (
         <>
           <div className="bg-white rounded-xl border border-[#E2E8F0] overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
-              <thead className="bg-[#F5F7FA] text-xs font-semibold text-[#64748B] uppercase">
+              <thead className="bg-[#F9FAFB] text-xs font-semibold text-[#64748B] uppercase">
                 <tr>
                   <th className="py-3.5 px-4">Bus</th>
                   <th className="py-3.5 px-4">Route</th>
@@ -74,13 +74,13 @@ export default function TripHistory() {
                   return (
                     <tr key={t._id} className="hover:bg-slate-50/70">
                       <td className="py-3.5 px-4">
-                        <p className="font-medium text-[#0F172A]">{t.busId?.busName}</p>
+                        <p className="font-medium text-[#1A1A1A]">{t.busId?.busName}</p>
                         <p className="text-xs font-mono text-[#64748B]">
                           {t.busId?.registrationNumber}
                         </p>
                       </td>
                       <td className="py-3.5 px-4">
-                        <p className="text-[#0F172A]">
+                        <p className="text-[#1A1A1A]">
                           {t.confirmedRouteSnapshot?.startLocation?.name} →{' '}
                           {t.confirmedRouteSnapshot?.destination?.name}
                         </p>
@@ -94,7 +94,7 @@ export default function TripHistory() {
                       <td className="py-3.5 px-4 text-xs text-[#64748B]">
                         {t.endedAt ? formatDateTime(t.endedAt) : '—'}
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-[#0F172A]">
+                      <td className="py-3.5 px-4 text-xs text-[#1A1A1A]">
                         {formatDistance(t.confirmedRouteSnapshot?.distanceMeters)}
                       </td>
                       <td className="py-3.5 px-4">

@@ -148,14 +148,14 @@ export default function CreateRoute() {
     <div className="space-y-5">
       <Link
         to="/driver/routes"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#64748B] hover:text-[#0F172A]"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#64748B] hover:text-[#1A1A1A]"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Routes
       </Link>
 
       <div>
-        <h1 className="text-2xl font-semibold text-[#0F172A]">Create Route</h1>
+        <h1 className="text-2xl font-semibold text-[#1A1A1A]">Create Route</h1>
         <p className="text-sm text-[#64748B] mt-0.5">
           Configure starting point, destination, intermediate stops, and pickup policy
         </p>
@@ -179,7 +179,7 @@ export default function CreateRoute() {
               <button
                 type="button"
                 onClick={() => setPickerTarget('start')}
-                className="text-xs font-medium text-[#1677FF] hover:underline inline-flex items-center gap-1"
+                className="text-xs font-medium text-[#F5A623] hover:underline inline-flex items-center gap-1"
               >
                 <MapIcon className="w-3.5 h-3.5" />
                 Pick on Map
@@ -196,7 +196,7 @@ export default function CreateRoute() {
               <button
                 type="button"
                 onClick={() => setPickerTarget('dest')}
-                className="text-xs font-medium text-[#1677FF] hover:underline inline-flex items-center gap-1"
+                className="text-xs font-medium text-[#F5A623] hover:underline inline-flex items-center gap-1"
               >
                 <MapIcon className="w-3.5 h-3.5" />
                 Pick on Map
@@ -207,13 +207,13 @@ export default function CreateRoute() {
           {/* Intermediate Stops */}
           <div className="pt-2 border-t border-[#F1F5F9] space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-sm font-medium text-[#0F172A]">
+              <label className="text-sm font-medium text-[#1A1A1A]">
                 Intermediate Stops / Towns
               </label>
               <button
                 type="button"
                 onClick={() => setPickerTarget('stop')}
-                className="text-xs font-medium text-[#1677FF] hover:underline inline-flex items-center gap-1"
+                className="text-xs font-medium text-[#F5A623] hover:underline inline-flex items-center gap-1"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Pin Stop on Map
@@ -231,10 +231,10 @@ export default function CreateRoute() {
                 {stops.map((stop, idx) => (
                   <li
                     key={`${stop.name}-${idx}`}
-                    className="rounded-lg border border-[#E2E8F0] bg-[#F5F7FA] p-3 space-y-2"
+                    className="rounded-lg border border-[#E2E8F0] bg-[#F9FAFB] p-3 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-medium text-[#0F172A] truncate">
+                      <span className="text-sm font-medium text-[#1A1A1A] truncate">
                         {idx + 1}. {stop.name}
                       </span>
                       <div className="flex items-center gap-1 shrink-0">
@@ -242,7 +242,7 @@ export default function CreateRoute() {
                           type="button"
                           onClick={() => moveStop(idx, -1)}
                           disabled={idx === 0}
-                          className="p-1 text-[#64748B] hover:text-[#0F172A] disabled:opacity-30"
+                          className="p-1 text-[#64748B] hover:text-[#1A1A1A] disabled:opacity-30"
                           aria-label="Move stop up"
                         >
                           <ArrowUp className="w-4 h-4" />
@@ -251,7 +251,7 @@ export default function CreateRoute() {
                           type="button"
                           onClick={() => moveStop(idx, 1)}
                           disabled={idx === stops.length - 1}
-                          className="p-1 text-[#64748B] hover:text-[#0F172A] disabled:opacity-30"
+                          className="p-1 text-[#64748B] hover:text-[#1A1A1A] disabled:opacity-30"
                           aria-label="Move stop down"
                         >
                           <ArrowDown className="w-4 h-4" />
@@ -293,11 +293,11 @@ export default function CreateRoute() {
 
           {/* Pickup Policy */}
           <div className="pt-2 border-t border-[#F1F5F9] space-y-2">
-            <label className="block text-sm font-medium text-[#0F172A]">Pickup Policy</label>
+            <label className="block text-sm font-medium text-[#1A1A1A]">Pickup Policy</label>
             <select
               value={pickupPolicy}
               onChange={(e) => setPickupPolicy(e.target.value)}
-              className="w-full h-11 px-3 rounded-lg border border-[#CBD5E1] bg-white text-sm text-[#0F172A]"
+              className="w-full h-11 px-3 rounded-lg border border-[#CBD5E1] bg-white text-sm text-[#1A1A1A]"
             >
               <option value="FIXED_STOPS">Fixed Stops Only</option>
               <option value="FLEXIBLE_PICKUP">Flexible Pickup (Driver Confirmation)</option>
@@ -313,7 +313,7 @@ export default function CreateRoute() {
                   <button
                     type="button"
                     onClick={() => setPickerTarget('flex')}
-                    className="text-xs font-medium text-[#1677FF] hover:underline"
+                    className="text-xs font-medium text-[#F5A623] hover:underline"
                   >
                     + Pin on Map
                   </button>
@@ -349,7 +349,7 @@ export default function CreateRoute() {
               type="button"
               onClick={handlePreviewRoute}
               disabled={loadingPreview}
-              className="flex-1 h-11 rounded-lg border border-[#1677FF] text-[#1677FF] text-sm font-semibold hover:bg-[#EAF2FF] disabled:opacity-60 inline-flex items-center justify-center gap-2"
+              className="flex-1 h-11 rounded-lg border border-[#F5A623] text-[#F5A623] text-sm font-semibold hover:bg-[#FFF5E0] disabled:opacity-60 inline-flex items-center justify-center gap-2"
             >
               <RouteIcon className="w-4 h-4" />
               {loadingPreview ? 'Calculating...' : 'Preview Road Route'}
@@ -359,7 +359,7 @@ export default function CreateRoute() {
               type="button"
               onClick={handleSaveAndContinue}
               disabled={saving || !selectedPreview}
-              className="flex-1 h-11 rounded-lg bg-[#1677FF] text-white text-sm font-semibold hover:bg-[#0958D9] disabled:opacity-50"
+              className="flex-1 h-11 rounded-lg bg-[#F5A623] text-white text-sm font-semibold hover:bg-[#E09612] disabled:opacity-50"
             >
               {saving ? 'Saving...' : 'Save & Review'}
             </button>
@@ -393,11 +393,11 @@ export default function CreateRoute() {
                     onClick={() => setSelectedRouteIndex(idx)}
                     className={`text-left p-3 rounded-lg border transition-colors ${
                       idx === selectedRouteIndex
-                        ? 'border-[#1677FF] bg-[#EAF2FF]'
+                        ? 'border-[#F5A623] bg-[#FFF5E0]'
                         : 'border-[#E2E8F0] hover:bg-slate-50'
                     }`}
                   >
-                    <p className="text-xs font-semibold text-[#0F172A]">
+                    <p className="text-xs font-semibold text-[#1A1A1A]">
                       Route {idx + 1} {idx === 0 ? '(Primary)' : '(Alternative)'}
                     </p>
                     <p className="text-xs text-[#64748B] mt-0.5">

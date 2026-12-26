@@ -59,7 +59,7 @@ export default function LocationPicker({
       <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xl w-full max-w-2xl overflow-hidden">
         <div className="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
           <div>
-            <h3 className="text-base font-semibold text-[#0F172A]">{title}</h3>
+            <h3 className="text-base font-semibold text-[#1A1A1A]">{title}</h3>
             <p className="text-xs text-[#64748B]">Click anywhere on the map to pin a location</p>
           </div>
           <button
@@ -82,7 +82,7 @@ export default function LocationPicker({
             <div className="text-sm">
               {picked ? (
                 <>
-                  <p className="font-medium text-[#0F172A]">
+                  <p className="font-medium text-[#1A1A1A]">
                     {resolving ? 'Resolving address...' : picked.name}
                   </p>
                   {picked.address && <p className="text-xs text-[#64748B]">{picked.address}</p>}
@@ -96,7 +96,7 @@ export default function LocationPicker({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-lg border border-[#E2E8F0] text-sm font-medium text-[#0F172A] hover:bg-slate-50 min-h-[42px]"
+                className="px-4 py-2 rounded-lg border border-[#E2E8F0] text-sm font-medium text-[#1A1A1A] hover:bg-slate-50 min-h-[42px]"
               >
                 Cancel
               </button>
@@ -104,7 +104,7 @@ export default function LocationPicker({
                 type="button"
                 disabled={!picked || resolving}
                 onClick={handleConfirm}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1677FF] text-sm font-semibold text-white hover:bg-[#0958D9] disabled:opacity-50 min-h-[42px]"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#F5A623] text-sm font-semibold text-white hover:bg-[#E09612] disabled:opacity-50 min-h-[42px]"
               >
                 <Check className="w-4 h-4" />
                 Confirm Location

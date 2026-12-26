@@ -82,7 +82,7 @@ export default function MyBuses() {
     <div className="space-y-5 max-w-2xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-[#0F172A]">My Bus</h1>
+          <h1 className="text-2xl font-semibold text-[#1A1A1A]">My Bus</h1>
           <p className="text-sm text-[#64748B] mt-0.5">
             Each driver account can register and manage one bus
           </p>
@@ -91,7 +91,7 @@ export default function MyBuses() {
         {!loading && !bus && (
           <Link
             to="/driver/buses/add"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#1677FF] text-white text-sm font-semibold hover:bg-[#0958D9] min-h-[44px]"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#F5A623] text-white text-sm font-semibold hover:bg-[#E09612] min-h-[44px]"
           >
             <Plus className="w-4 h-4" />
             Add Bus
@@ -117,13 +117,13 @@ export default function MyBuses() {
       ) : !bus ? (
         <div className="bg-white rounded-xl border border-[#E2E8F0] p-8 text-center">
           <BusFront className="w-10 h-10 text-[#94A3B8] mx-auto mb-3" />
-          <p className="text-base font-semibold text-[#0F172A]">Register Your Bus</p>
+          <p className="text-base font-semibold text-[#1A1A1A]">Register Your Bus</p>
           <p className="text-sm text-[#64748B] mt-1">
             Add your bus name and registration number to start live GPS trips.
           </p>
           <Link
             to="/driver/buses/add"
-            className="mt-4 inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1677FF] text-white text-sm font-semibold hover:bg-[#0958D9]"
+            className="mt-4 inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#F5A623] text-white text-sm font-semibold hover:bg-[#E09612]"
           >
             <Plus className="w-4 h-4" />
             Add Bus
@@ -133,11 +133,11 @@ export default function MyBuses() {
         <div className="bg-white rounded-xl border border-[#E2E8F0] p-6 space-y-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-lg bg-[#EAF2FF] text-[#1677FF] flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-lg bg-[#FFF5E0] text-[#F5A623] flex items-center justify-center shrink-0">
                 <BusFront className="w-6 h-6" />
               </div>
               <div>
-                <h2 className="text-lg font-semibold text-[#0F172A]">{bus.busName}</h2>
+                <h2 className="text-lg font-semibold text-[#1A1A1A]">{bus.busName}</h2>
                 <p className="text-sm font-mono text-[#64748B]">{bus.registrationNumber}</p>
               </div>
             </div>
@@ -172,7 +172,7 @@ export default function MyBuses() {
                   });
                   setEditing(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1677FF] text-white text-sm font-semibold hover:bg-[#0958D9] disabled:opacity-50 disabled:cursor-not-allowed min-h-[42px]"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#F5A623] text-white text-sm font-semibold hover:bg-[#E09612] disabled:opacity-50 disabled:cursor-not-allowed min-h-[42px]"
               >
                 <Edit3 className="w-4 h-4" />
                 Edit Bus
@@ -181,11 +181,11 @@ export default function MyBuses() {
           ) : (
             <form onSubmit={handleSubmit(onSaveEdit)} className="pt-4 border-t border-[#F1F5F9] space-y-4">
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1.5">Bus Name</label>
+                <label className="block text-sm font-medium text-[#1A1A1A] mb-1.5">Bus Name</label>
                 <input
                   type="text"
                   {...register('busName')}
-                  className="w-full h-11 px-3.5 rounded-lg border border-[#CBD5E1] text-sm focus:border-[#1677FF] focus:outline-none"
+                  className="w-full h-11 px-3.5 rounded-lg border border-[#CBD5E1] text-sm focus:border-[#F5A623] focus:outline-none"
                 />
                 {errors.busName && (
                   <p className="mt-1 text-xs text-[#DC2626]">{errors.busName.message}</p>
@@ -193,13 +193,13 @@ export default function MyBuses() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#0F172A] mb-1.5">
+                <label className="block text-sm font-medium text-[#1A1A1A] mb-1.5">
                   Registration Number
                 </label>
                 <input
                   type="text"
                   {...register('registrationNumber')}
-                  className="w-full h-11 px-3.5 rounded-lg border border-[#CBD5E1] text-sm uppercase font-mono focus:border-[#1677FF] focus:outline-none"
+                  className="w-full h-11 px-3.5 rounded-lg border border-[#CBD5E1] text-sm uppercase font-mono focus:border-[#F5A623] focus:outline-none"
                 />
                 {errors.registrationNumber && (
                   <p className="mt-1 text-xs text-[#DC2626]">
@@ -212,14 +212,14 @@ export default function MyBuses() {
                 <button
                   type="button"
                   onClick={() => setEditing(false)}
-                  className="px-4 py-2 rounded-lg border border-[#E2E8F0] text-sm font-medium text-[#0F172A] hover:bg-slate-50 min-h-[42px]"
+                  className="px-4 py-2 rounded-lg border border-[#E2E8F0] text-sm font-medium text-[#1A1A1A] hover:bg-slate-50 min-h-[42px]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 rounded-lg bg-[#1677FF] text-white text-sm font-semibold hover:bg-[#0958D9] disabled:opacity-60 min-h-[42px]"
+                  className="px-5 py-2 rounded-lg bg-[#F5A623] text-white text-sm font-semibold hover:bg-[#E09612] disabled:opacity-60 min-h-[42px]"
                 >
                   {isSubmitting ? 'Saving...' : 'Save Changes'}
                 </button>

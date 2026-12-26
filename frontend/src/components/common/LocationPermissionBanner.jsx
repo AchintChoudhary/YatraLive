@@ -78,9 +78,9 @@ export default function LocationPermissionBanner({ role = 'PASSENGER' }) {
       )}
 
       {permissionState === 'prompt' && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#EAF2FF] px-4 py-3 text-sm text-[#0F172A]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#FFF5E0] px-4 py-3 text-sm text-[#1A1A1A]">
           <div className="flex items-start gap-3">
-            <MapPin className="w-5 h-5 shrink-0 text-[#1677FF] mt-0.5" />
+            <MapPin className="w-5 h-5 shrink-0 text-[#F5A623] mt-0.5" />
             <div>
               <p className="font-semibold">Enable location access</p>
               <p className="text-xs text-[#64748B] mt-0.5">
@@ -94,7 +94,7 @@ export default function LocationPermissionBanner({ role = 'PASSENGER' }) {
             type="button"
             onClick={() => requestCurrentLocation({ maximumAge: 0 }).catch(() => {})}
             disabled={requesting}
-            className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1677FF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0958D9] disabled:opacity-60 min-h-[40px]"
+            className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#F5A623] px-4 py-2 text-xs font-semibold text-white hover:bg-[#E09612] disabled:opacity-60 min-h-[40px]"
           >
             <MapPin className="w-4 h-4" />
             {requesting ? 'Requesting...' : 'Enable Location'}

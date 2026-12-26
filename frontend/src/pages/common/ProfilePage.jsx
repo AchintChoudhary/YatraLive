@@ -85,25 +85,25 @@ export default function ProfilePage() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-[#0F172A]">Account Profile</h1>
+        <h1 className="text-2xl font-semibold text-[#1A1A1A]">Account Profile</h1>
         <p className="text-sm text-[#64748B] mt-1">Manage your personal details and security settings</p>
       </div>
 
       {/* Account Summary */}
       <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 space-y-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-full bg-[#EAF2FF] text-[#1677FF] flex items-center justify-center">
+          <div className="w-11 h-11 rounded-full bg-[#FFF5E0] text-[#F5A623] flex items-center justify-center">
             <UserRound className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-base font-semibold text-[#0F172A]">{user?.fullName}</p>
+            <p className="text-base font-semibold text-[#1A1A1A]">{user?.fullName}</p>
             <p className="text-xs text-[#64748B]">{user?.mobileNumber}</p>
           </div>
         </div>
 
         <div className="pt-2 border-t border-[#F1F5F9] text-sm">
           <p className="text-xs text-[#64748B]">Account Role</p>
-          <p className="font-medium text-[#0F172A]">{user?.role}</p>
+          <p className="font-medium text-[#1A1A1A]">{user?.role}</p>
         </div>
       </div>
 
@@ -112,7 +112,7 @@ export default function ProfilePage() {
         onSubmit={handleProfileSubmit(onSaveProfile)}
         className="bg-white rounded-xl border border-[#E2E8F0] p-5 space-y-4"
       >
-        <h2 className="text-base font-semibold text-[#0F172A]">Edit Profile</h2>
+        <h2 className="text-base font-semibold text-[#1A1A1A]">Edit Profile</h2>
 
         {profileMsg && (
           <div className="flex items-center gap-2 text-xs text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
@@ -127,11 +127,11 @@ export default function ProfilePage() {
         )}
 
         <div>
-          <label className="block text-sm font-medium text-[#0F172A] mb-1.5">Full Name</label>
+          <label className="block text-sm font-medium text-[#1A1A1A] mb-1.5">Full Name</label>
           <input
             type="text"
             {...regProfile('fullName')}
-            className="w-full h-11 px-3.5 rounded-lg border border-[#CBD5E1] text-sm focus:border-[#1677FF] focus:outline-none"
+            className="w-full h-11 px-3.5 rounded-lg border border-[#CBD5E1] text-sm focus:border-[#F5A623] focus:outline-none"
           />
           {profileErrors.fullName && (
             <p className="mt-1 text-xs text-[#DC2626]">{profileErrors.fullName.message}</p>
@@ -141,7 +141,7 @@ export default function ProfilePage() {
         <button
           type="submit"
           disabled={savingProfile}
-          className="px-5 py-2.5 rounded-lg bg-[#1677FF] text-white text-sm font-semibold hover:bg-[#0958D9] disabled:opacity-60 min-h-[44px]"
+          className="px-5 py-2.5 rounded-lg bg-[#F5A623] text-white text-sm font-semibold hover:bg-[#E09612] disabled:opacity-60 min-h-[44px]"
         >
           {savingProfile ? 'Saving...' : 'Save Changes'}
         </button>
@@ -152,7 +152,7 @@ export default function ProfilePage() {
         onSubmit={handlePwdSubmit(onChangePassword)}
         className="bg-white rounded-xl border border-[#E2E8F0] p-5 space-y-4"
       >
-        <h2 className="text-base font-semibold text-[#0F172A]">Change Password</h2>
+        <h2 className="text-base font-semibold text-[#1A1A1A]">Change Password</h2>
 
         {pwdMsg && (
           <div className="text-xs text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
@@ -185,7 +185,7 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={savingPwd}
-            className="px-5 py-2.5 rounded-lg bg-[#1677FF] text-white text-sm font-semibold hover:bg-[#0958D9] disabled:opacity-60 min-h-[44px]"
+            className="px-5 py-2.5 rounded-lg bg-[#F5A623] text-white text-sm font-semibold hover:bg-[#E09612] disabled:opacity-60 min-h-[44px]"
           >
             {savingPwd ? 'Updating...' : 'Update Password'}
           </button>

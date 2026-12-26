@@ -97,7 +97,7 @@ export default function LiveTrackingMap({
         <Polyline
           key={`track-line-${idx}`}
           positions={line}
-          pathOptions={{ color: '#1677FF', weight: 5, opacity: 0.85 }}
+          pathOptions={{ color: '#F5A623', weight: 5, opacity: 0.85 }}
         />
       ))}
 
@@ -153,7 +153,7 @@ export default function LiveTrackingMap({
         <Marker position={displayPos} icon={busIcon}>
           <Popup>
             <div className="text-xs">
-              <p className="font-semibold text-[#1677FF]">{busLabel}</p>
+              <p className="font-semibold text-[#F5A623]">{busLabel}</p>
               {busLocation?.speed != null && (
                 <p>Speed: {Math.round(busLocation.speed * 3.6)} km/h</p>
               )}

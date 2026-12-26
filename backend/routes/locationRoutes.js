@@ -51,11 +51,15 @@ const walkingRouteBodySchema = z.object({
 // Public map tile proxy so Geoapify API key stays on the server
 router.get('/tiles/:z/:x/:y.png', locationController.tileProxy);
 
-router.use(authenticate, geoapifyRateLimiter);
+router.use(geoapifyRateLimiter);
 
+// Public passenger search location endpoints (no login required for guest tracking)
 router.get('/autocomplete', validateQuery(autocompleteQuerySchema), locationController.autocomplete);
 router.get('/geocode', validateQuery(geocodeQuerySchema), locationController.geocode);
 router.get('/reverse', validateQuery(reverseQuerySchema), locationController.reverse);
+
+router.use(authenticate);
+
 router.get('/places', validateQuery(placesQuerySchema), locationController.places);
 router.post('/route', validateBody(routeBodySchema), locationController.route);
 router.post('/walking-route', validateBody(walkingRouteBodySchema), locationController.walkingRoute);

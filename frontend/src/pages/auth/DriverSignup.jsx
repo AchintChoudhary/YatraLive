@@ -45,12 +45,12 @@ export default function DriverSignup() {
         )}
 
         <div>
-          <label className="block text-sm font-medium text-[#0F172A] mb-1.5">Full Name</label>
+          <label className="block text-sm font-medium text-[#1A1A1A] mb-1.5">Full Name</label>
           <input
             type="text"
             placeholder="Enter your full name"
             {...register('fullName')}
-            className="w-full h-11 px-3.5 rounded-lg border border-[#CBD5E1] text-sm focus:border-[#1677FF] focus:outline-none"
+            className="w-full h-11 px-3.5 rounded-lg border border-[#CBD5E1] text-sm focus:border-[#F5A623] focus:outline-none"
           />
           {errors.fullName && (
             <p className="mt-1 text-xs text-[#DC2626]">{errors.fullName.message}</p>
@@ -58,12 +58,12 @@ export default function DriverSignup() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-[#0F172A] mb-1.5">Mobile Number</label>
+          <label className="block text-sm font-medium text-[#1A1A1A] mb-1.5">Mobile Number</label>
           <input
             type="tel"
             placeholder="10-digit Indian mobile number"
             {...register('mobileNumber')}
-            className="w-full h-11 px-3.5 rounded-lg border border-[#CBD5E1] text-sm focus:border-[#1677FF] focus:outline-none"
+            className="w-full h-11 px-3.5 rounded-lg border border-[#CBD5E1] text-sm focus:border-[#F5A623] focus:outline-none"
           />
           {errors.mobileNumber && (
             <p className="mt-1 text-xs text-[#DC2626]">{errors.mobileNumber.message}</p>
@@ -86,14 +86,14 @@ export default function DriverSignup() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full h-11 rounded-lg bg-[#1677FF] text-white text-sm font-semibold hover:bg-[#0958D9] disabled:opacity-60 transition-colors"
+          className="w-full h-11 rounded-lg bg-[#F5A623] text-white text-sm font-semibold hover:bg-[#E09612] disabled:opacity-60 transition-colors"
         >
           {isSubmitting ? 'Creating Account...' : 'Sign Up'}
         </button>
 
         <div className="pt-2 text-center text-sm text-[#64748B]">
           Already have a driver account?{' '}
-          <Link to="/driver/login" className="font-semibold text-[#1677FF] hover:underline">
+          <Link to="/driver/login" className="font-semibold text-[#F5A623] hover:underline">
             Login
           </Link>
         </div>

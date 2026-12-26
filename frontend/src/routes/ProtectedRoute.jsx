@@ -7,7 +7,7 @@ export default function ProtectedRoute({ children, allowedRoles }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F5F7FA]">
+      <div className="min-h-screen flex items-center justify-center bg-[#F9FAFB]">
         <div className="text-sm font-medium text-[#64748B]">Restoring session...</div>
       </div>
     );

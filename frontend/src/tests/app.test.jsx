@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import LandingPage from '../pages/LandingPage';
+import Home from '../pages/Home';
 import DriverLogin from '../pages/auth/DriverLogin';
 import { AuthContext } from '../context/AuthContext';
 import { geoJsonToLeafletPositions, formatDistance, formatRouteTitle } from '../utils/formatters';
@@ -26,14 +26,19 @@ function renderWithAuth(ui, authOverrides = {}) {
 }
 
 describe('Frontend Core Components & Utilities', () => {
-  it('renders LandingPage with Driver and Passenger actions and no Admin links', () => {
-    renderWithAuth(<LandingPage />);
+  it('renders Home landing page with interactive stepper and no Admin links', () => {
+    renderWithAuth(<Home />);
     expect(
-      screen.getByRole('heading', { name: /Real-Time Public Transport Tracking System/i }),
+      screen.getByRole('heading', { name: /The Smarter Way to Travel by Local Bus/i }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Continue as Passenger/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Continue as Driver/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /Find My Bus/i }).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByRole('link', { name: /Driver Portal/i }).length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByText(/Local Bus Cities Served/i)).toBeNull();
     expect(screen.queryByText(/Admin/i)).toBeNull();
+
+    // Interactive stepper switches active step explanation
+    fireEvent.click(screen.getByRole('button', { name: /Add Bus Details/i }));
+    expect(screen.getByText(/Register Your Local Bus/i)).toBeInTheDocument();
   });
 
   it('toggles password visibility on DriverLogin', () => {

@@ -44,7 +44,7 @@ export default function TrackingHistory() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold text-[#0F172A]">Tracking History</h1>
+        <h1 className="text-2xl font-semibold text-[#1A1A1A]">Tracking History</h1>
         <p className="text-sm text-[#64748B] mt-0.5">
           Your past and active bus tracking sessions
         </p>
@@ -61,7 +61,7 @@ export default function TrackingHistory() {
       ) : records.length === 0 ? (
         <div className="bg-white rounded-xl border border-[#E2E8F0] p-8 text-center">
           <History className="w-10 h-10 text-[#94A3B8] mx-auto mb-3" />
-          <p className="text-base font-semibold text-[#0F172A]">No tracking history yet</p>
+          <p className="text-base font-semibold text-[#1A1A1A]">No tracking history yet</p>
           <p className="text-sm text-[#64748B] mt-1">
             Buses you track live will be saved here.
           </p>
@@ -70,7 +70,7 @@ export default function TrackingHistory() {
         <>
           <div className="bg-white rounded-xl border border-[#E2E8F0] overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
-              <thead className="bg-[#F5F7FA] text-xs font-semibold text-[#64748B] uppercase">
+              <thead className="bg-[#F9FAFB] text-xs font-semibold text-[#64748B] uppercase">
                 <tr>
                   <th className="py-3.5 px-4">Tracked Bus</th>
                   <th className="py-3.5 px-4">Pickup → Destination</th>
@@ -84,12 +84,12 @@ export default function TrackingHistory() {
                 {records.map((rec) => (
                   <tr key={rec._id} className="hover:bg-slate-50/70">
                     <td className="py-3.5 px-4">
-                      <p className="font-medium text-[#0F172A]">{rec.busId?.busName}</p>
+                      <p className="font-medium text-[#1A1A1A]">{rec.busId?.busName}</p>
                       <p className="text-xs font-mono text-[#64748B]">
                         {rec.busId?.registrationNumber}
                       </p>
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-[#0F172A]">
+                    <td className="py-3.5 px-4 text-xs text-[#1A1A1A]">
                       {rec.pickupLocation?.name} → {rec.destination?.name}
                     </td>
                     <td className="py-3.5 px-4 text-xs text-[#64748B]">
@@ -105,7 +105,7 @@ export default function TrackingHistory() {
                       {rec.status === 'TRACKING' ? (
                         <Link
                           to="/passenger/live-tracking"
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#1677FF] hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#F5A623] hover:underline"
                         >
                           <Navigation className="w-3.5 h-3.5" />
                           Resume

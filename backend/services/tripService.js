@@ -159,14 +159,14 @@ export async function getTripByIdForUser(tripId, user) {
     throw new AppError('Trip not found', 404, 'TRIP_NOT_FOUND');
   }
 
-  const isDriverOwner = trip.driverId._id.toString() === user._id.toString();
+  const isDriverOwner = user && trip.driverId._id.toString() === user._id.toString();
 
-  if (user.role === 'DRIVER' && !isDriverOwner) {
+  if (user?.role === 'DRIVER' && !isDriverOwner) {
     throw new AppError('You are not authorized to view this trip', 403, 'FORBIDDEN');
   }
 
-  // Never expose completed-trip driver locations to passengers unless they have a tracking record (and even then omit raw coordinates when ended)
-  if (user.role === 'PASSENGER' && trip.status !== 'ACTIVE') {
+  // Never expose completed-trip driver locations to guests or passengers
+  if ((!user || user.role === 'PASSENGER') && trip.status !== 'ACTIVE') {
     const obj = trip.toObject();
     delete obj.latestLocation;
     return obj;

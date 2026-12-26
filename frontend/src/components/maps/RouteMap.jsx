@@ -61,7 +61,7 @@ export default function RouteMap({
         <Polyline
           key={`main-${idx}`}
           positions={line}
-          pathOptions={{ color: '#1677FF', weight: 5, opacity: 0.9 }}
+          pathOptions={{ color: '#F5A623', weight: 5, opacity: 0.9 }}
         />
       ))}
 

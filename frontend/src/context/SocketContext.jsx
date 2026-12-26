@@ -8,28 +8,20 @@ export const SocketContext = createContext(null);
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
 
 export function SocketProvider({ children }) {
-  const { isAuthenticated, user } = useContext(AuthContext);
+  const { isAuthenticated, user, loading: authLoading } = useContext(AuthContext);
   const [connected, setConnected] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
   const socketRef = useRef(null);
   const [socketInstance, setSocketInstance] = useState(null);
 
   useEffect(() => {
-    if (!isAuthenticated || !user) {
-      if (socketRef.current) {
-        socketRef.current.disconnect();
-        socketRef.current = null;
-        setSocketInstance(null);
-        setConnected(false);
-      }
-      return undefined;
-    }
+    if (authLoading) return undefined;
 
-    const token = getAccessToken();
-    if (!token) return undefined;
+    const token = isAuthenticated && user ? getAccessToken() : null;
+    if (isAuthenticated && user && !token) return undefined;
 
     const socket = io(SOCKET_URL, {
-      auth: { token },
+      auth: token ? { token } : {},
       withCredentials: true,
       reconnection: true,
       reconnectionAttempts: Infinity,
@@ -52,9 +44,7 @@ export function SocketProvider({ children }) {
     socket.io.on('reconnect_attempt', () => {
       setReconnecting(true);
       const latestToken = getAccessToken();
-      if (latestToken) {
-        socket.auth = { token: latestToken };
-      }
+      socket.auth = latestToken ? { token: latestToken } : {};
     });
 
     socket.io.on('reconnect_failed', () => {
@@ -68,7 +58,7 @@ export function SocketProvider({ children }) {
       setSocketInstance(null);
       setConnected(false);
     };
-  }, [isAuthenticated, user?.id]);
+  }, [authLoading, isAuthenticated, user?.id]);
 
   return (
     <SocketContext.Provider value={{ socket: socketInstance, connected, reconnecting }}>

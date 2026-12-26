@@ -83,7 +83,7 @@ export default function LocationAutocompleteInput({
     <div ref={containerRef} className="relative">
       {label && (
         <div className="flex items-center justify-between mb-1.5">
-          <label className="block text-sm font-medium text-[#0F172A]">
+          <label className="block text-sm font-medium text-[#1A1A1A]">
             {label}
             {required && <span className="text-[#DC2626] ml-0.5">*</span>}
           </label>
@@ -99,17 +99,17 @@ export default function LocationAutocompleteInput({
           onChange={handleInputChange}
           onFocus={() => results.length > 0 && setOpen(true)}
           placeholder={placeholder}
-          className="w-full h-11 pl-9 pr-9 rounded-lg border border-[#CBD5E1] bg-white text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#1677FF] focus:outline-none"
+          className="w-full h-11 pl-9 pr-9 rounded-lg border border-[#CBD5E1] bg-white text-sm text-[#1A1A1A] placeholder:text-[#94A3B8] focus:border-[#F5A623] focus:outline-none"
         />
         {loading ? (
-          <Loader2 className="w-4 h-4 text-[#1677FF] animate-spin absolute right-3 top-1/2 -translate-y-1/2" />
+          <Loader2 className="w-4 h-4 text-[#F5A623] animate-spin absolute right-3 top-1/2 -translate-y-1/2" />
         ) : (
           query && (
             <button
               type="button"
               onClick={handleClear}
               aria-label="Clear location"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#0F172A]"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#1A1A1A]"
             >
               <X className="w-4 h-4" />
             </button>
@@ -126,9 +126,9 @@ export default function LocationAutocompleteInput({
               <button
                 type="button"
                 onClick={() => handleChoose(item)}
-                className="w-full text-left px-3.5 py-2.5 hover:bg-[#EAF2FF] transition-colors"
+                className="w-full text-left px-3.5 py-2.5 hover:bg-[#FFF5E0] transition-colors"
               >
-                <p className="text-sm font-medium text-[#0F172A] truncate">{item.name}</p>
+                <p className="text-sm font-medium text-[#1A1A1A] truncate">{item.name}</p>
                 {item.address && (
                   <p className="text-xs text-[#64748B] truncate">{item.address}</p>
                 )}

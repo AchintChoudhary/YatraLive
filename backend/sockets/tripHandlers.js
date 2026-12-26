@@ -35,12 +35,12 @@ export function registerTripHandlers(io, socket) {
         return;
       }
 
-      // Drivers can only subscribe to their own trips; passengers can only subscribe to ACTIVE trips
-      if (socket.user.role === 'DRIVER' && trip.driverId.toString() !== socket.user.userId) {
+      // Drivers can only subscribe to their own trips; guests & passengers can only subscribe to ACTIVE trips
+      if (socket.user?.role === 'DRIVER' && trip.driverId.toString() !== socket.user.userId) {
         if (typeof ack === 'function') ack({ success: false, message: 'Forbidden' });
         return;
       }
-      if (socket.user.role === 'PASSENGER' && trip.status !== 'ACTIVE') {
+      if ((!socket.user || socket.user.role === 'PASSENGER') && trip.status !== 'ACTIVE') {
         if (typeof ack === 'function') ack({ success: false, message: 'Trip is no longer active' });
         return;
       }
@@ -140,7 +140,7 @@ export function registerTripHandlers(io, socket) {
 
   socket.on('driver:location:update', async (payload, ack) => {
     try {
-      if (socket.user.role !== 'DRIVER') {
+      if (!socket.user || socket.user.role !== 'DRIVER') {
         if (typeof ack === 'function') ack({ success: false, code: 'FORBIDDEN', message: 'Only drivers can send GPS updates' });
         return;
       }

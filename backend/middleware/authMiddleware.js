@@ -39,3 +39,41 @@ export async function authenticate(req, res, next) {
     return next(err);
   }
 }
+
+export async function optionalAuthenticate(req, res, next) {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      req.user = null;
+      req.auth = null;
+      return next();
+    }
+
+    const token = authHeader.slice(7).trim();
+    if (!token) {
+      req.user = null;
+      req.auth = null;
+      return next();
+    }
+
+    const decoded = jwt.verify(token, env.JWT_ACCESS_SECRET);
+    const user = await User.findById(decoded.sub);
+    if (!user) {
+      req.user = null;
+      req.auth = null;
+      return next();
+    }
+
+    req.user = user;
+    req.auth = {
+      userId: user._id.toString(),
+      role: user.role,
+      sessionId: decoded.sid || null,
+    };
+    return next();
+  } catch {
+    req.user = null;
+    req.auth = null;
+    return next();
+  }
+}

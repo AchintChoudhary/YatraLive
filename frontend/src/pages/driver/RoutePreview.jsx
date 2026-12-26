@@ -59,7 +59,7 @@ export default function RoutePreview() {
     <div className="space-y-5">
       <Link
         to="/driver/routes"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#64748B] hover:text-[#0F172A]"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#64748B] hover:text-[#1A1A1A]"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Routes
@@ -67,7 +67,7 @@ export default function RoutePreview() {
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-[#0F172A]">{formatRouteTitle(route)}</h1>
+          <h1 className="text-2xl font-semibold text-[#1A1A1A]">{formatRouteTitle(route)}</h1>
           <p className="text-sm text-[#64748B] mt-0.5">
             Review the road geometry, intermediate stops, and pickup policy before confirming
           </p>
@@ -76,7 +76,7 @@ export default function RoutePreview() {
         <div className="flex items-center gap-3">
           <Link
             to="/driver/routes/create"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-semibold text-[#0F172A] hover:bg-slate-50 min-h-[44px]"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-[#E2E8F0] bg-white text-sm font-semibold text-[#1A1A1A] hover:bg-slate-50 min-h-[44px]"
           >
             <Edit3 className="w-4 h-4" />
             Edit Route
@@ -85,7 +85,7 @@ export default function RoutePreview() {
             type="button"
             onClick={handleConfirm}
             disabled={confirming || route.isConfirmed}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#1677FF] text-white text-sm font-semibold hover:bg-[#0958D9] disabled:opacity-60 min-h-[44px]"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#F5A623] text-white text-sm font-semibold hover:bg-[#E09612] disabled:opacity-60 min-h-[44px]"
           >
             <CheckCircle2 className="w-4 h-4" />
             {route.isConfirmed ? 'Route Confirmed' : confirming ? 'Confirming...' : 'Confirm Route'}
@@ -112,18 +112,18 @@ export default function RoutePreview() {
         </div>
 
         <div className="lg:col-span-4 bg-white rounded-xl border border-[#E2E8F0] p-5 space-y-4">
-          <h2 className="text-base font-semibold text-[#0F172A]">Route Summary</h2>
+          <h2 className="text-base font-semibold text-[#1A1A1A]">Route Summary</h2>
 
           <div className="grid grid-cols-2 gap-3 text-sm">
-            <div className="p-3 rounded-lg bg-[#F5F7FA]">
+            <div className="p-3 rounded-lg bg-[#F9FAFB]">
               <p className="text-xs text-[#64748B]">Road Distance</p>
-              <p className="font-semibold text-[#0F172A] mt-0.5">
+              <p className="font-semibold text-[#1A1A1A] mt-0.5">
                 {formatDistance(route.distanceMeters)}
               </p>
             </div>
-            <div className="p-3 rounded-lg bg-[#F5F7FA]">
+            <div className="p-3 rounded-lg bg-[#F9FAFB]">
               <p className="text-xs text-[#64748B]">Est. Duration</p>
-              <p className="font-semibold text-[#0F172A] mt-0.5">
+              <p className="font-semibold text-[#1A1A1A] mt-0.5">
                 {formatDuration(route.estimatedDurationSeconds)}
               </p>
             </div>
@@ -131,7 +131,7 @@ export default function RoutePreview() {
 
           <div className="text-sm">
             <p className="text-xs text-[#64748B]">Pickup Policy</p>
-            <p className="font-medium text-[#0F172A] mt-0.5">
+            <p className="font-medium text-[#1A1A1A] mt-0.5">
               {pickupPolicyLabel(route.pickupPolicy)}
             </p>
           </div>
@@ -144,11 +144,11 @@ export default function RoutePreview() {
               <ol className="space-y-2 text-sm">
                 {route.stops.map((s, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <span className="w-5 h-5 rounded-full bg-[#EAF2FF] text-[#1677FF] text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="w-5 h-5 rounded-full bg-[#FFF5E0] text-[#F5A623] text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5">
                       {idx + 1}
                     </span>
                     <div>
-                      <p className="font-medium text-[#0F172A]">{s.name}</p>
+                      <p className="font-medium text-[#1A1A1A]">{s.name}</p>
                       <p className="text-xs text-[#64748B]">
                         {s.allowPickup !== false ? 'Pickup' : 'No Pickup'} •{' '}
                         {s.allowDropoff !== false ? 'Drop-off' : 'No Drop-off'}

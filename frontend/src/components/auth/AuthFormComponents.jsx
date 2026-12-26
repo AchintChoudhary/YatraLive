@@ -45,19 +45,19 @@ export function PasswordField({ label, registerProps, error, placeholder = 'â€¢â
 
   return (
     <div>
-      <label className="block text-sm font-medium text-[#0F172A] mb-1.5">{label}</label>
+      <label className="block text-sm font-medium text-[#1A1A1A] mb-1.5">{label}</label>
       <div className="relative">
         <input
           type={visible ? 'text' : 'password'}
           placeholder={placeholder}
           {...registerProps}
-          className="w-full h-11 px-3.5 pr-11 rounded-lg border border-[#CBD5E1] bg-white text-sm text-[#0F172A] focus:border-[#1677FF] focus:outline-none"
+          className="w-full h-11 px-3.5 pr-11 rounded-lg border border-[#CBD5E1] bg-white text-sm text-[#1A1A1A] focus:border-[#F5A623] focus:outline-none"
         />
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? 'Hide password' : 'Show password'}
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#64748B] hover:text-[#0F172A]"
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#64748B] hover:text-[#1A1A1A]"
         >
           {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
         </button>

@@ -59,7 +59,7 @@ export default function DriverPickupRequests() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold text-[#0F172A]">Pickup Requests</h1>
+        <h1 className="text-2xl font-semibold text-[#1A1A1A]">Pickup Requests</h1>
         <p className="text-sm text-[#64748B] mt-0.5">
           Acknowledge or decline passenger pickup requests only when safely stopped. Acknowledgement
           does not guarantee seat availability.
@@ -77,7 +77,7 @@ export default function DriverPickupRequests() {
       ) : requests.length === 0 ? (
         <div className="bg-white rounded-xl border border-[#E2E8F0] p-8 text-center">
           <Bell className="w-10 h-10 text-[#94A3B8] mx-auto mb-3" />
-          <p className="text-base font-semibold text-[#0F172A]">No pickup requests yet</p>
+          <p className="text-base font-semibold text-[#1A1A1A]">No pickup requests yet</p>
           <p className="text-sm text-[#64748B] mt-1">
             Requests from passengers along your active trip route will appear here.
           </p>
@@ -94,7 +94,7 @@ export default function DriverPickupRequests() {
                   <StatusBadge status={req.status} />
                   <span className="text-xs text-[#64748B]">{formatDateTime(req.requestedAt)}</span>
                 </div>
-                <p className="text-sm font-semibold text-[#0F172A]">
+                <p className="text-sm font-semibold text-[#1A1A1A]">
                   {req.passengerId?.fullName || 'Passenger'} — Pickup at {req.pickupLocation?.name}
                 </p>
                 {req.pickupLocation?.address && (

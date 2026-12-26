@@ -193,21 +193,21 @@ export default function ActiveTrip() {
     return (
       <div className="bg-white rounded-xl border border-[#E2E8F0] p-8 text-center space-y-3">
         <Navigation className="w-10 h-10 text-[#94A3B8] mx-auto" />
-        <h1 className="text-xl font-semibold text-[#0F172A]">No Active Trip</h1>
+        <h1 className="text-xl font-semibold text-[#1A1A1A]">No Active Trip</h1>
         <p className="text-sm text-[#64748B]">
           {error || 'You do not have an active trip running right now.'}
         </p>
         <div className="pt-2 flex justify-center gap-3">
           <Link
             to="/driver/dashboard"
-            className="px-5 py-2.5 rounded-lg bg-[#1677FF] text-white text-sm font-semibold hover:bg-[#0958D9]"
+            className="px-5 py-2.5 rounded-lg bg-[#F5A623] text-white text-sm font-semibold hover:bg-[#E09612]"
           >
             Go to Dashboard to Start Trip
           </Link>
           <button
             type="button"
             onClick={refreshActiveTrip}
-            className="px-4 py-2.5 rounded-lg border border-[#E2E8F0] text-sm font-medium text-[#0F172A]"
+            className="px-4 py-2.5 rounded-lg border border-[#E2E8F0] text-sm font-medium text-[#1A1A1A]"
           >
             Refresh
           </button>
@@ -223,7 +223,7 @@ export default function ActiveTrip() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-semibold text-[#0F172A]">Active Trip</h1>
+            <h1 className="text-2xl font-semibold text-[#1A1A1A]">Active Trip</h1>
             <StatusBadge status={activeTrip.trackingStatus} />
             <StatusBadge status={activeTrip.routeDeviationStatus} />
           </div>
@@ -254,8 +254,8 @@ export default function ActiveTrip() {
       </div>
 
       {/* Browser background limitation notice */}
-      <div className="flex items-start gap-2.5 rounded-xl border border-blue-200 bg-[#EAF2FF] px-4 py-3 text-xs text-[#0F172A]">
-        <Info className="w-4 h-4 text-[#1677FF] shrink-0 mt-0.5" />
+      <div className="flex items-start gap-2.5 rounded-xl border border-[#FDE68A] bg-[#FFF5E0] px-4 py-3 text-xs text-[#1A1A1A]">
+        <Info className="w-4 h-4 text-[#F5A623] shrink-0 mt-0.5" />
         <p>
           <strong>Keep this screen open while driving:</strong> Web browsers may pause GPS location
           updates if you minimize the browser, lock your phone, or enable battery-saver mode.
@@ -284,21 +284,21 @@ export default function ActiveTrip() {
 
         <div className="lg:col-span-4 space-y-4">
           <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 space-y-3">
-            <h2 className="text-base font-semibold text-[#0F172A]">Live Telemetry</h2>
+            <h2 className="text-base font-semibold text-[#1A1A1A]">Live Telemetry</h2>
             <div className="grid grid-cols-2 gap-3 text-sm">
-              <div className="p-3 rounded-lg bg-[#F5F7FA]">
+              <div className="p-3 rounded-lg bg-[#F9FAFB]">
                 <p className="text-xs text-[#64748B] flex items-center gap-1">
                   <Gauge className="w-3.5 h-3.5" /> Speed
                 </p>
-                <p className="font-semibold text-[#0F172A] mt-0.5">
+                <p className="font-semibold text-[#1A1A1A] mt-0.5">
                   {liveLoc?.speed != null ? `${Math.round(liveLoc.speed * 3.6)} km/h` : '0 km/h'}
                 </p>
               </div>
-              <div className="p-3 rounded-lg bg-[#F5F7FA]">
+              <div className="p-3 rounded-lg bg-[#F9FAFB]">
                 <p className="text-xs text-[#64748B] flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5" /> Last Update
                 </p>
-                <p className="font-semibold text-[#0F172A] mt-0.5">
+                <p className="font-semibold text-[#1A1A1A] mt-0.5">
                   {formatTimestamp(activeTrip.lastUpdatedAt)}
                 </p>
               </div>
@@ -306,24 +306,24 @@ export default function ActiveTrip() {
 
             <div className="text-xs text-[#64748B] space-y-1 pt-2 border-t border-[#F1F5F9]">
               <p>
-                Started: <strong className="text-[#0F172A]">{formatDateTime(activeTrip.startedAt)}</strong>
+                Started: <strong className="text-[#1A1A1A]">{formatDateTime(activeTrip.startedAt)}</strong>
               </p>
               <p>
                 Route Distance:{' '}
-                <strong className="text-[#0F172A]">{formatDistance(snapshot.distanceMeters)}</strong>
+                <strong className="text-[#1A1A1A]">{formatDistance(snapshot.distanceMeters)}</strong>
               </p>
             </div>
           </div>
 
           <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 space-y-2">
-            <h2 className="text-base font-semibold text-[#0F172A]">
+            <h2 className="text-base font-semibold text-[#1A1A1A]">
               Route Stops ({snapshot.stops?.length || 0})
             </h2>
             {snapshot.stops?.length > 0 ? (
               <ul className="space-y-2 text-sm max-h-56 overflow-y-auto">
                 {snapshot.stops.map((s, idx) => (
-                  <li key={idx} className="flex items-center gap-2 text-[#0F172A]">
-                    <span className="w-5 h-5 rounded-full bg-[#EAF2FF] text-[#1677FF] text-xs font-semibold flex items-center justify-center shrink-0">
+                  <li key={idx} className="flex items-center gap-2 text-[#1A1A1A]">
+                    <span className="w-5 h-5 rounded-full bg-[#FFF5E0] text-[#F5A623] text-xs font-semibold flex items-center justify-center shrink-0">
                       {idx + 1}
                     </span>
                     <span className="truncate">{s.name}</span>
@@ -341,7 +341,7 @@ export default function ActiveTrip() {
       {stopConfirmOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
           <div className="bg-white rounded-xl border border-[#E2E8F0] max-w-md w-full p-6 space-y-4">
-            <h3 className="text-lg font-semibold text-[#0F172A]">Stop Active Trip?</h3>
+            <h3 className="text-lg font-semibold text-[#1A1A1A]">Stop Active Trip?</h3>
             <p className="text-sm text-[#64748B]">
               This will end GPS sharing, mark the trip as completed, and notify any passengers
               currently tracking this bus.
@@ -375,12 +375,12 @@ export default function ActiveTrip() {
             onSubmit={handleInterruptTrip}
             className="bg-white rounded-xl border border-[#E2E8F0] max-w-md w-full p-6 space-y-4"
           >
-            <h3 className="text-lg font-semibold text-[#0F172A]">Mark Trip Interrupted</h3>
+            <h3 className="text-lg font-semibold text-[#1A1A1A]">Mark Trip Interrupted</h3>
             <p className="text-sm text-[#64748B]">
               Use this if the bus has broken down or cannot continue the route.
             </p>
             <div>
-              <label className="block text-xs font-medium text-[#0F172A] mb-1">Reason</label>
+              <label className="block text-xs font-medium text-[#1A1A1A] mb-1">Reason</label>
               <input
                 type="text"
                 required

@@ -35,7 +35,7 @@ export default function DriverLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA] flex">
+    <div className="min-h-screen bg-[#F9FAFB] flex">
       {/* Mobile backdrop */}
       {sidebarOpen && (
         <div
@@ -46,17 +46,19 @@ export default function DriverLayout() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-60 bg-[#1E3048] text-white flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-60 bg-[#1A1A1A] text-white flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="h-16 px-5 flex items-center justify-between border-b border-white/10">
+        <div className="h-16 px-5 flex items-center justify-between border-b border-[#2E2E2E]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#1677FF] flex items-center justify-center">
-              <BusFront className="w-5 h-5 text-white" />
-            </div>
+            <img
+              src="/logo.png"
+              alt="YatraLive logo"
+              className="w-9 h-9 rounded-lg object-contain bg-white p-0.5"
+            />
             <div className="leading-tight">
-              <p className="text-sm font-semibold">Transport Tracker</p>
+              <p className="text-sm font-semibold">YatraLive</p>
               <p className="text-[11px] text-slate-300">Driver Portal</p>
             </div>
           </div>
@@ -79,8 +81,8 @@ export default function DriverLayout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors min-h-[44px] ${
                   isActive
-                    ? 'bg-[#1677FF] text-white'
-                    : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                    ? 'bg-[#F5A623] text-white'
+                    : 'text-slate-200 hover:bg-[#2A2A2A] hover:text-white'
                 }`
               }
             >
@@ -90,11 +92,11 @@ export default function DriverLayout() {
           ))}
         </nav>
 
-        <div className="p-3 border-t border-white/10">
+        <div className="p-3 border-t border-[#2E2E2E]">
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white transition-colors min-h-[44px]"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-[#2A2A2A] hover:text-white transition-colors min-h-[44px]"
           >
             <LogOut className="w-5 h-5 shrink-0" />
             <span>Logout</span>
@@ -109,13 +111,13 @@ export default function DriverLayout() {
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-[#0F172A] hover:bg-slate-100 min-h-[44px] min-w-[44px] flex items-center justify-center"
+              className="lg:hidden p-2 rounded-lg text-[#1A1A1A] hover:bg-slate-100 min-h-[44px] min-w-[44px] flex items-center justify-center"
               aria-label="Open navigation"
             >
               <Menu className="w-5 h-5" />
             </button>
             <span className="text-sm font-medium text-[#64748B] hidden sm:inline">
-              Driver Account: <strong className="text-[#0F172A]">{user?.fullName}</strong>
+              Driver Account: <strong className="text-[#1A1A1A]">{user?.fullName}</strong>
             </span>
           </div>
         </header>

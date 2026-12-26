@@ -11,13 +11,15 @@ export async function socketAuthMiddleware(socket, next) {
         : null);
 
     if (!token) {
-      return next(new Error('Authentication required'));
+      socket.user = null;
+      return next();
     }
 
     const decoded = jwt.verify(token, env.JWT_ACCESS_SECRET);
     const user = await User.findById(decoded.sub);
     if (!user) {
-      return next(new Error('User not found'));
+      socket.user = null;
+      return next();
     }
 
     socket.user = {

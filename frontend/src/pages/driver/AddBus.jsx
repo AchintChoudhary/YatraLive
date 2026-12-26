@@ -77,7 +77,7 @@ export default function AddBus() {
     <div className="max-w-xl space-y-5">
       <Link
         to="/driver/buses"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#64748B] hover:text-[#0F172A]"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#64748B] hover:text-[#1A1A1A]"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to My Bus
@@ -85,11 +85,11 @@ export default function AddBus() {
 
       <div className="bg-white rounded-xl border border-[#E2E8F0] p-6 space-y-5">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-[#EAF2FF] text-[#1677FF] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-lg bg-[#FFF5E0] text-[#F5A623] flex items-center justify-center">
             <BusFront className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-semibold text-[#0F172A]">Register Your Bus</h1>
+            <h1 className="text-xl font-semibold text-[#1A1A1A]">Register Your Bus</h1>
             <p className="text-xs text-[#64748B]">
               Registration format validation does not imply official ownership verification
             </p>
@@ -104,7 +104,7 @@ export default function AddBus() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-[#0F172A] mb-1.5">Driver Name</label>
+            <label className="block text-sm font-medium text-[#1A1A1A] mb-1.5">Driver Name</label>
             <input
               type="text"
               value={user?.fullName || ''}
@@ -114,12 +114,12 @@ export default function AddBus() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#0F172A] mb-1.5">Bus Name</label>
+            <label className="block text-sm font-medium text-[#1A1A1A] mb-1.5">Bus Name</label>
             <input
               type="text"
               placeholder="e.g., Malwa Express"
               {...register('busName')}
-              className="w-full h-11 px-3.5 rounded-lg border border-[#CBD5E1] text-sm focus:border-[#1677FF] focus:outline-none"
+              className="w-full h-11 px-3.5 rounded-lg border border-[#CBD5E1] text-sm focus:border-[#F5A623] focus:outline-none"
             />
             {errors.busName && (
               <p className="mt-1 text-xs text-[#DC2626]">{errors.busName.message}</p>
@@ -127,14 +127,14 @@ export default function AddBus() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#0F172A] mb-1.5">
+            <label className="block text-sm font-medium text-[#1A1A1A] mb-1.5">
               Registration Number
             </label>
             <input
               type="text"
               placeholder="e.g., MP09AB1234"
               {...register('registrationNumber')}
-              className="w-full h-11 px-3.5 rounded-lg border border-[#CBD5E1] text-sm uppercase font-mono focus:border-[#1677FF] focus:outline-none"
+              className="w-full h-11 px-3.5 rounded-lg border border-[#CBD5E1] text-sm uppercase font-mono focus:border-[#F5A623] focus:outline-none"
             />
             {errors.registrationNumber && (
               <p className="mt-1 text-xs text-[#DC2626]">{errors.registrationNumber.message}</p>
@@ -144,7 +144,7 @@ export default function AddBus() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full h-11 rounded-lg bg-[#1677FF] text-white text-sm font-semibold hover:bg-[#0958D9] disabled:opacity-60"
+            className="w-full h-11 rounded-lg bg-[#F5A623] text-white text-sm font-semibold hover:bg-[#E09612] disabled:opacity-60"
           >
             {isSubmitting ? 'Saving Bus...' : 'Save Bus'}
           </button>

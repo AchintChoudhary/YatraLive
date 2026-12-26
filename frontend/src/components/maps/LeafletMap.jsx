@@ -72,9 +72,9 @@ export default function LeafletMap({
           onClick={() => setRecenterTrigger([recenterPoint[0], recenterPoint[1], Date.now()])}
           title="Recenter map"
           aria-label="Recenter map"
-          className="absolute bottom-4 right-3 z-[400] bg-white border border-[#E2E8F0] shadow-md rounded-lg px-3 py-2 text-xs font-semibold text-[#0F172A] hover:bg-slate-50 flex items-center gap-1.5 min-h-[38px]"
+          className="absolute bottom-4 right-3 z-[400] bg-white border border-[#E2E8F0] shadow-md rounded-lg px-3 py-2 text-xs font-semibold text-[#1A1A1A] hover:bg-slate-50 flex items-center gap-1.5 min-h-[38px]"
         >
-          <Crosshair className="w-4 h-4 text-[#1677FF]" />
+          <Crosshair className="w-4 h-4 text-[#F5A623]" />
           Recenter
         </button>
       )}

@@ -38,9 +38,11 @@ const startTrackingSchema = z.object({
   }),
 });
 
+// Public bus search for both guests and logged-in passengers
+router.post('/search', validateBody(searchSchema), passengerController.searchBuses);
+
 router.use(authenticate, requireRole('PASSENGER'));
 
-router.post('/search', validateBody(searchSchema), passengerController.searchBuses);
 router.post('/tracking/start', validateBody(startTrackingSchema), passengerController.startTracking);
 router.get('/tracking/active', passengerController.getActiveTracking);
 router.post('/tracking/:id/stop', passengerController.stopTracking);
