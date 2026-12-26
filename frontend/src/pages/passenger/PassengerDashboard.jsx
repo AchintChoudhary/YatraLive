@@ -142,7 +142,7 @@ export default function PassengerDashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="animate-enter-up">
         <h1 className="text-2xl font-semibold text-[#1A1A1A]">
           {user ? `Welcome, ${user.fullName}` : 'Find Your Bus'}
         </h1>
@@ -182,7 +182,8 @@ export default function PassengerDashboard() {
       {/* Find Your Bus Card */}
       <form
         onSubmit={handleSearch}
-        className="bg-white rounded-xl border border-[#E2E8F0] p-5 sm:p-6 space-y-5"
+        style={{ animationDelay: '50ms' }}
+        className="animate-enter-up bg-white rounded-xl border border-[#E2E8F0] p-5 sm:p-6 space-y-5"
       >
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold text-[#1A1A1A]">Find Your Bus</h2>
@@ -211,9 +212,9 @@ export default function PassengerDashboard() {
                 <button
                   type="button"
                   onClick={() => setPickerTarget('pickup')}
-                  className="text-xs font-medium text-[#F5A623] hover:underline inline-flex items-center gap-1"
+                  className="group text-xs font-medium text-[#F5A623] hover:text-[#E09612] transition-colors duration-150 inline-flex items-center gap-1"
                 >
-                  <MapIcon className="w-3.5 h-3.5" />
+                  <MapIcon className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                   Pick on Map
                 </button>
               }
@@ -222,9 +223,15 @@ export default function PassengerDashboard() {
               type="button"
               onClick={handleUseCurrentLocation}
               disabled={locating}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5A623] hover:underline disabled:opacity-50"
+              className="group inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5A623] hover:text-[#E09612] transition-colors duration-150 disabled:opacity-50"
             >
-              <LocateFixed className="w-3.5 h-3.5" />
+              <LocateFixed
+                className={
+                  locating
+                    ? 'w-3.5 h-3.5 animate-spin'
+                    : 'w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5'
+                }
+              />
               {locating ? 'Getting current location...' : 'Use Current Location'}
             </button>
           </div>
@@ -240,9 +247,9 @@ export default function PassengerDashboard() {
               <button
                 type="button"
                 onClick={() => setPickerTarget('destination')}
-                className="text-xs font-medium text-[#F5A623] hover:underline inline-flex items-center gap-1"
+                className="group text-xs font-medium text-[#F5A623] hover:text-[#E09612] transition-colors duration-150 inline-flex items-center gap-1"
               >
-                <MapIcon className="w-3.5 h-3.5" />
+                <MapIcon className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                 Pick on Map
               </button>
             }
@@ -252,7 +259,7 @@ export default function PassengerDashboard() {
         <button
           type="submit"
           disabled={!isOnline}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#F5A623] text-white text-sm font-semibold hover:bg-[#E09612] disabled:opacity-60 min-h-[44px]"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#F5A623] text-white text-sm font-semibold hover:bg-[#E09612] hover:shadow-sm transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60 min-h-[44px]"
         >
           <Search className="w-4 h-4" />
           Search Buses
@@ -260,21 +267,29 @@ export default function PassengerDashboard() {
       </form>
 
       {/* Recent Tracking History */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] p-5">
+      <div
+        style={{ animationDelay: '100ms' }}
+        className="animate-enter-up bg-white rounded-xl border border-[#E2E8F0] p-5"
+      >
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-base font-semibold text-[#1A1A1A] flex items-center gap-2">
             <History className="w-4 h-4 text-[#F5A623]" />
             Recent Tracking History
           </h2>
-          <Link to="/passenger/history" className="text-xs font-semibold text-[#F5A623] hover:underline">
+          <Link
+            to="/passenger/history"
+            className="text-xs font-semibold text-[#F5A623] hover:text-[#E09612] transition-colors duration-150"
+          >
             View all
           </Link>
         </div>
 
         {recentHistory.length === 0 ? (
-          <p className="text-sm text-[#64748B]">No tracking history recorded yet.</p>
+          <p className="text-sm text-[#64748B] animate-enter-subtle">
+            No tracking history recorded yet.
+          </p>
         ) : (
-          <div className="divide-y divide-[#F1F5F9]">
+          <div className="divide-y divide-[#F1F5F9] animate-enter-subtle">
             {recentHistory.map((rec) => (
               <div key={rec._id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>

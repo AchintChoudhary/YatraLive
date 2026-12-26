@@ -91,15 +91,15 @@ export default function LocationAutocompleteInput({
         </div>
       )}
 
-      <div className="relative">
-        <MapPin className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+      <div className="relative group">
+        <MapPin className="w-4 h-4 text-[#64748B] group-focus-within:text-[#F5A623] transition-colors duration-150 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           type="text"
           value={query}
           onChange={handleInputChange}
           onFocus={() => results.length > 0 && setOpen(true)}
           placeholder={placeholder}
-          className="w-full h-11 pl-9 pr-9 rounded-lg border border-[#CBD5E1] bg-white text-sm text-[#1A1A1A] placeholder:text-[#94A3B8] focus:border-[#F5A623] focus:outline-none"
+          className="w-full h-11 pl-9 pr-9 rounded-lg border border-[#CBD5E1] bg-white text-sm text-[#1A1A1A] placeholder:text-[#94A3B8] transition-[border-color,box-shadow] duration-150 ease-out focus:border-[#F5A623] focus:ring-2 focus:ring-[#F5A623]/20 focus:outline-none"
         />
         {loading ? (
           <Loader2 className="w-4 h-4 text-[#F5A623] animate-spin absolute right-3 top-1/2 -translate-y-1/2" />
@@ -120,7 +120,7 @@ export default function LocationAutocompleteInput({
       {error && <p className="mt-1 text-xs text-[#DC2626]">{error}</p>}
 
       {open && results.length > 0 && (
-        <ul className="absolute z-30 mt-1 w-full max-h-60 overflow-y-auto rounded-xl border border-[#E2E8F0] bg-white shadow-lg divide-y divide-[#F1F5F9]">
+        <ul className="animate-enter-subtle absolute z-30 mt-1 w-full max-h-60 overflow-y-auto rounded-xl border border-[#E2E8F0] bg-white shadow-lg divide-y divide-[#F1F5F9]">
           {results.map((item, idx) => (
             <li key={`${item.placeId || idx}-${item.lat}-${item.lng}`}>
               <button

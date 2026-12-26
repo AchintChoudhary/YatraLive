@@ -37,16 +37,17 @@ export default function DriverLayout() {
   return (
     <div className="min-h-screen bg-[#F9FAFB] flex">
       {/* Mobile backdrop */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
+      <div
+        className={`fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[1px] transition-opacity duration-200 lg:hidden ${
+          sidebarOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+        onClick={() => setSidebarOpen(false)}
+        aria-hidden="true"
+      />
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-60 bg-[#1A1A1A] text-white flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-60 bg-[#1A1A1A] text-white flex flex-col transition-transform duration-200 ease-out lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -73,20 +74,21 @@ export default function DriverLayout() {
         </div>
 
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Driver navigation">
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+          {NAV_ITEMS.map(({ to, label, icon: Icon }, idx) => (
             <NavLink
               key={to}
               to={to}
               onClick={() => setSidebarOpen(false)}
+              style={{ animationDelay: `${idx * 25}ms` }}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors min-h-[44px] ${
+                `group animate-enter-subtle flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 ease-out active:scale-[0.98] min-h-[44px] ${
                   isActive
-                    ? 'bg-[#F5A623] text-white'
+                    ? 'bg-[#F5A623] text-white shadow-xs'
                     : 'text-slate-200 hover:bg-[#2A2A2A] hover:text-white'
                 }`
               }
             >
-              <Icon className="w-5 h-5 shrink-0" />
+              <Icon className="w-5 h-5 shrink-0 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
               <span>{label}</span>
             </NavLink>
           ))}
@@ -96,9 +98,9 @@ export default function DriverLayout() {
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-[#2A2A2A] hover:text-white transition-colors min-h-[44px]"
+            className="group w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-[#2A2A2A] hover:text-white transition-all duration-150 ease-out active:scale-[0.98] min-h-[44px]"
           >
-            <LogOut className="w-5 h-5 shrink-0" />
+            <LogOut className="w-5 h-5 shrink-0 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
             <span>Logout</span>
           </button>
         </div>

@@ -287,7 +287,7 @@ export default function AvailableBuses() {
       {loading ? (
         <LoadingSkeleton rows={3} />
       ) : buses.length === 0 ? (
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-8 text-center space-y-3">
+        <div className="animate-enter-subtle bg-white rounded-xl border border-[#E2E8F0] p-8 text-center space-y-3">
           <BusFront className="w-10 h-10 text-[#94A3B8] mx-auto" />
           <p className="text-base font-semibold text-[#1A1A1A]">No matching buses found</p>
           <p className="text-sm text-[#64748B] max-w-md mx-auto">
@@ -305,7 +305,7 @@ export default function AvailableBuses() {
           )}
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-4 animate-enter-subtle">
           {buses.map((item) => {
             const pickupInfo = item.eligiblePickup || {};
             const hasWalkingRoute = typeof pickupInfo.walkingDistanceMeters === 'number';

@@ -108,8 +108,13 @@ api.interceptors.response.use(
         }
       } catch {
         setAccessToken(null);
-        if (onSessionExpiredCallback) {
-          onSessionExpiredCallback();
+        if (typeof window !== 'undefined' && window.location.pathname.startsWith('/driver')) {
+          if (onSessionExpiredCallback) {
+            onSessionExpiredCallback();
+          }
+          if (!window.location.pathname.startsWith('/driver/login')) {
+            window.location.assign('/login?role=driver');
+          }
         }
       }
     }

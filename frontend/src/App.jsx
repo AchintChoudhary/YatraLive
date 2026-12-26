@@ -103,14 +103,7 @@ export default function App() {
                       </ProtectedRoute>
                     }
                   />
-                  <Route
-                    path="history"
-                    element={
-                      <ProtectedRoute allowedRoles={['PASSENGER']}>
-                        <TrackingHistory />
-                      </ProtectedRoute>
-                    }
-                  />
+                  <Route path="history" element={<TrackingHistory />} />
                   <Route
                     path="profile"
                     element={

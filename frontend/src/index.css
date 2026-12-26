@@ -71,6 +71,28 @@
   }
 }
 
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes enter-subtle {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .animate-float {
   animation: float 5s ease-in-out infinite;
 }
@@ -87,6 +109,14 @@
   animation: fade-up 0.55s ease-out both;
 }
 
+.animate-enter-up {
+  animation: enter-up 220ms ease-out both;
+}
+
+.animate-enter-subtle {
+  animation: enter-subtle 150ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -94,7 +124,9 @@
   .animate-float,
   .animate-float-delayed,
   .animate-pulse-ring,
-  .animate-fade-up {
+  .animate-fade-up,
+  .animate-enter-up,
+  .animate-enter-subtle {
     animation: none;
   }
 }
