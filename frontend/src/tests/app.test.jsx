@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 import Home from '../pages/Home';
 import DriverLogin from '../pages/auth/DriverLogin';
 import { AuthContext } from '../context/AuthContext';
@@ -12,6 +13,7 @@ function renderWithAuth(ui, authOverrides = {}) {
     loading: false,
     isAuthenticated: false,
     login: vi.fn(),
+    googleLogin: vi.fn(),
     register: vi.fn(),
     logout: vi.fn(),
     refreshUser: vi.fn(),
@@ -19,9 +21,11 @@ function renderWithAuth(ui, authOverrides = {}) {
     ...authOverrides,
   };
   return render(
-    <MemoryRouter>
-      <AuthContext.Provider value={value}>{ui}</AuthContext.Provider>
-    </MemoryRouter>,
+    <GoogleOAuthProvider clientId="test-client-id">
+      <MemoryRouter>
+        <AuthContext.Provider value={value}>{ui}</AuthContext.Provider>
+      </MemoryRouter>
+    </GoogleOAuthProvider>,
   );
 }
 

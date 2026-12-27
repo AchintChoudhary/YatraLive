@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { OAuth2Client } from 'google-auth-library';
 import env from '../config/env.js';
 import User from '../models/User.js';
 import Session from '../models/Session.js';
@@ -97,9 +98,77 @@ export async function loginUser({ mobileNumber, password, role }, meta = {}) {
     throw new AppError('Invalid mobile number or password', 401, 'INVALID_CREDENTIALS');
   }
 
+  if (!user.passwordHash) {
+    throw new AppError(
+      'This account uses Google sign-in. Please continue with Google.',
+      400,
+      'GOOGLE_AUTH_ONLY',
+    );
+  }
+
   const isMatch = await bcrypt.compare(password, user.passwordHash);
   if (!isMatch) {
     throw new AppError('Invalid mobile number or password', 401, 'INVALID_CREDENTIALS');
+  }
+
+  const { accessToken, refreshToken } = await createSessionAndTokens(user, meta);
+
+  return {
+    user: user.toSafeObject(),
+    accessToken,
+    refreshToken,
+  };
+}
+
+export async function googleAuthUser({ idToken, role }, meta = {}) {
+  if (env.NODE_ENV !== 'test' && !env.GOOGLE_CLIENT_ID) {
+    throw new AppError('Google OAuth is not configured on the server', 503, 'GOOGLE_AUTH_NOT_CONFIGURED');
+  }
+
+  let payload;
+  try {
+    const client = new OAuth2Client(env.GOOGLE_CLIENT_ID);
+    const ticket = await client.verifyIdToken({
+      idToken,
+      audience: env.GOOGLE_CLIENT_ID,
+    });
+    payload = ticket.getPayload();
+  } catch {
+    throw new AppError('Invalid or expired Google token', 401, 'INVALID_GOOGLE_TOKEN');
+  }
+
+  if (!payload || payload.email_verified !== true || !payload.sub || !payload.email) {
+    throw new AppError('Google account email must be verified', 401, 'GOOGLE_EMAIL_NOT_VERIFIED');
+  }
+
+  const googleId = String(payload.sub).trim();
+  const email = String(payload.email).trim().toLowerCase();
+  const fullName = payload.name && String(payload.name).trim().length >= 2
+    ? String(payload.name).trim().slice(0, 100)
+    : email.split('@')[0].slice(0, 100);
+  const avatar = payload.picture ? String(payload.picture) : '';
+
+  let user = await User.findOne({ googleId, role });
+  if (!user) {
+    user = await User.findOne({ email, role });
+    if (user) {
+      user.googleId = googleId;
+      if (!user.avatar && avatar) {
+        user.avatar = avatar;
+      }
+      await user.save();
+    }
+  }
+
+  if (!user) {
+    user = await User.create({
+      fullName,
+      email,
+      googleId,
+      authProvider: 'GOOGLE',
+      avatar,
+      role,
+    });
   }
 
   const { accessToken, refreshToken } = await createSessionAndTokens(user, meta);
@@ -193,6 +262,14 @@ export async function changeUserPassword(userId, { currentPassword, newPassword 
   const user = await User.findById(userId).select('+passwordHash');
   if (!user) {
     throw new AppError('User not found', 404, 'USER_NOT_FOUND');
+  }
+
+  if (!user.passwordHash) {
+    throw new AppError(
+      'Password cannot be changed for Google sign-in accounts',
+      400,
+      'GOOGLE_AUTH_ONLY',
+    );
   }
 
   const isMatch = await bcrypt.compare(currentPassword, user.passwordHash);

@@ -1,7 +1,8 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import request from 'supertest';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
+import { OAuth2Client } from 'google-auth-library';
 import app from '../app.js';
 import User from '../models/User.js';
 import { socketAuthMiddleware } from '../sockets/socketAuth.js';
@@ -13,6 +14,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await clearTestDB();
+  vi.restoreAllMocks();
 });
 
 afterAll(async () => {
@@ -144,6 +146,82 @@ describe('Authentication, Sessions & Role Authorization', () => {
     const refreshRes = await agent.post('/api/v1/auth/refresh');
     expect(refreshRes.status).toBe(200);
     expect(refreshRes.body.data.accessToken).toBeTruthy();
+
+    const logoutRes = await agent.post('/api/v1/auth/logout');
+    expect(logoutRes.status).toBe(200);
+
+    const afterLogout = await agent.post('/api/v1/auth/refresh');
+    expect(afterLogout.status).toBe(401);
+  });
+
+  it('registers and logs in Google OAuth users for both DRIVER and PASSENGER roles independently', async () => {
+    vi.spyOn(OAuth2Client.prototype, 'verifyIdToken').mockResolvedValue({
+      getPayload: () => ({
+        sub: 'google-sub-12345',
+        email: 'Suresh.Patel@example.com',
+        email_verified: true,
+        name: 'Suresh Patel',
+        picture: 'https://example.com/avatar.png',
+      }),
+    });
+
+    const driverRes = await request(app).post('/api/v1/auth/google').send({
+      idToken: 'mock-google-id-token',
+      role: 'DRIVER',
+    });
+
+    expect(driverRes.status).toBe(200);
+    expect(driverRes.body.data.user.role).toBe('DRIVER');
+    expect(driverRes.body.data.user.email).toBe('suresh.patel@example.com');
+    expect(driverRes.body.data.user.authProvider).toBe('GOOGLE');
+    expect(driverRes.body.data.user.avatar).toBe('https://example.com/avatar.png');
+    expect(driverRes.body.data.accessToken).toBeTruthy();
+
+    // Same Google user logging in again as DRIVER reuses the same account
+    const driverLoginAgain = await request(app).post('/api/v1/auth/google').send({
+      idToken: 'mock-google-id-token',
+      role: 'DRIVER',
+    });
+    expect(driverLoginAgain.status).toBe(200);
+    expect(driverLoginAgain.body.data.user.id).toBe(driverRes.body.data.user.id);
+
+    // Same Google email registering as PASSENGER creates an independent PASSENGER account
+    const passengerRes = await request(app).post('/api/v1/auth/google').send({
+      idToken: 'mock-google-id-token',
+      role: 'PASSENGER',
+    });
+    expect(passengerRes.status).toBe(200);
+    expect(passengerRes.body.data.user.role).toBe('PASSENGER');
+    expect(passengerRes.body.data.user.email).toBe('suresh.patel@example.com');
+    expect(passengerRes.body.data.user.id).not.toBe(driverRes.body.data.user.id);
+
+    const totalUsers = await User.countDocuments({ email: 'suresh.patel@example.com' });
+    expect(totalUsers).toBe(2);
+  });
+
+  it('supports refresh token rotation and logout for Google OAuth users', async () => {
+    vi.spyOn(OAuth2Client.prototype, 'verifyIdToken').mockResolvedValue({
+      getPayload: () => ({
+        sub: 'google-sub-99999',
+        email: 'meera@example.com',
+        email_verified: true,
+        name: 'Meera Joshi',
+        picture: '',
+      }),
+    });
+
+    const agent = request.agent(app);
+    const googleRes = await agent.post('/api/v1/auth/google').send({
+      idToken: 'mock-google-token-refresh',
+      role: 'PASSENGER',
+    });
+    expect(googleRes.status).toBe(200);
+    expect(googleRes.body.data.accessToken).toBeTruthy();
+
+    const refreshRes = await agent.post('/api/v1/auth/refresh');
+    expect(refreshRes.status).toBe(200);
+    expect(refreshRes.body.data.accessToken).toBeTruthy();
+    expect(refreshRes.body.data.user.email).toBe('meera@example.com');
 
     const logoutRes = await agent.post('/api/v1/auth/logout');
     expect(logoutRes.status).toBe(200);

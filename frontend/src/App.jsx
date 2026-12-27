@@ -95,23 +95,9 @@ export default function App() {
                   <Route path="available-buses" element={<AvailableBuses />} />
                   <Route path="live-tracking" element={<LiveTracking />} />
                   <Route path="live-tracking/:tripId" element={<LiveTracking />} />
-                  <Route
-                    path="pickup-requests"
-                    element={
-                      <ProtectedRoute allowedRoles={['PASSENGER']}>
-                        <PassengerPickupRequests />
-                      </ProtectedRoute>
-                    }
-                  />
+                  <Route path="pickup-requests" element={<PassengerPickupRequests />} />
                   <Route path="history" element={<TrackingHistory />} />
-                  <Route
-                    path="profile"
-                    element={
-                      <ProtectedRoute allowedRoles={['PASSENGER']}>
-                        <ProfilePage />
-                      </ProtectedRoute>
-                    }
-                  />
+                  <Route path="profile" element={<ProfilePage />} />
                 </Route>
 
                 <Route path="*" element={<NotFound />} />

@@ -8,6 +8,7 @@ import { useAuth } from '../../hooks/useAuth';
 import * as authService from '../../services/authService';
 import { extractErrorMessage } from '../../services/api';
 import { PasswordField } from '../../components/auth/AuthFormComponents';
+import GuestLoginPrompt from '../../components/common/GuestLoginPrompt';
 
 const profileSchema = z.object({
   fullName: z.string().trim().min(2, 'Full name must be at least 2 characters').max(100),
@@ -29,7 +30,7 @@ const passwordChangeSchema = z
   });
 
 export default function ProfilePage() {
-  const { user, setUser, logout } = useAuth();
+  const { user, isAuthenticated, setUser, logout } = useAuth();
   const navigate = useNavigate();
   const [profileMsg, setProfileMsg] = useState(null);
   const [profileErr, setProfileErr] = useState(null);
@@ -82,6 +83,18 @@ export default function ProfilePage() {
     }
   };
 
+  if (!isAuthenticated || !user) {
+    return (
+      <GuestLoginPrompt
+        pageTitle="Account Profile"
+        pageSubtitle="Manage your personal details and security settings"
+        icon={UserRound}
+        heading="Login to View Your Profile"
+        description="Manage your personal details, view your account role, and keep your journeys synced by signing in. Live bus tracking is always free without an account."
+      />
+    );
+  }
+
   return (
     <div className="max-w-2xl space-y-6">
       <div>
@@ -97,7 +110,7 @@ export default function ProfilePage() {
           </div>
           <div>
             <p className="text-base font-semibold text-[#1A1A1A]">{user?.fullName}</p>
-            <p className="text-xs text-[#64748B]">{user?.mobileNumber}</p>
+            <p className="text-xs text-[#64748B]">{user?.mobileNumber || user?.email}</p>
           </div>
         </div>
 
@@ -147,49 +160,69 @@ export default function ProfilePage() {
         </button>
       </form>
 
-      {/* Change Password */}
-      <form
-        onSubmit={handlePwdSubmit(onChangePassword)}
-        className="bg-white rounded-xl border border-[#E2E8F0] p-5 space-y-4"
-      >
-        <h2 className="text-base font-semibold text-[#1A1A1A]">Change Password</h2>
+      {/* Change Password (hidden for Google OAuth accounts) */}
+      {user?.authProvider !== 'GOOGLE' ? (
+        <form
+          onSubmit={handlePwdSubmit(onChangePassword)}
+          className="bg-white rounded-xl border border-[#E2E8F0] p-5 space-y-4"
+        >
+          <h2 className="text-base font-semibold text-[#1A1A1A]">Change Password</h2>
 
-        {pwdMsg && (
-          <div className="text-xs text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
-            {pwdMsg}
+          {pwdMsg && (
+            <div className="text-xs text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+              {pwdMsg}
+            </div>
+          )}
+          {pwdErr && (
+            <div className="text-xs text-[#DC2626] bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+              {pwdErr}
+            </div>
+          )}
+
+          <PasswordField
+            label="Current Password"
+            registerProps={regPwd('currentPassword')}
+            error={pwdErrors.currentPassword}
+          />
+          <PasswordField
+            label="New Password"
+            registerProps={regPwd('newPassword')}
+            error={pwdErrors.newPassword}
+          />
+          <PasswordField
+            label="Confirm New Password"
+            registerProps={regPwd('confirmNewPassword')}
+            error={pwdErrors.confirmNewPassword}
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <button
+              type="submit"
+              disabled={savingPwd}
+              className="px-5 py-2.5 rounded-lg bg-[#F5A623] text-white text-sm font-semibold hover:bg-[#E09612] disabled:opacity-60 min-h-[44px]"
+            >
+              {savingPwd ? 'Updating...' : 'Update Password'}
+            </button>
+
+            <button
+              type="button"
+              onClick={async () => {
+                await logout();
+                navigate('/');
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-[#E2E8F0] text-sm font-medium text-[#DC2626] hover:bg-red-50 min-h-[44px]"
+            >
+              <LogOut className="w-4 h-4" />
+              Logout
+            </button>
           </div>
-        )}
-        {pwdErr && (
-          <div className="text-xs text-[#DC2626] bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-            {pwdErr}
+        </form>
+      ) : (
+        <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-semibold text-[#1A1A1A]">Google Sign-In</h2>
+            <p className="text-xs text-[#64748B] mt-0.5">Your account is authenticated via Google.</p>
           </div>
-        )}
-
-        <PasswordField
-          label="Current Password"
-          registerProps={regPwd('currentPassword')}
-          error={pwdErrors.currentPassword}
-        />
-        <PasswordField
-          label="New Password"
-          registerProps={regPwd('newPassword')}
-          error={pwdErrors.newPassword}
-        />
-        <PasswordField
-          label="Confirm New Password"
-          registerProps={regPwd('confirmNewPassword')}
-          error={pwdErrors.confirmNewPassword}
-        />
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <button
-            type="submit"
-            disabled={savingPwd}
-            className="px-5 py-2.5 rounded-lg bg-[#F5A623] text-white text-sm font-semibold hover:bg-[#E09612] disabled:opacity-60 min-h-[44px]"
-          >
-            {savingPwd ? 'Updating...' : 'Update Password'}
-          </button>
-
           <button
             type="button"
             onClick={async () => {
@@ -202,7 +235,7 @@ export default function ProfilePage() {
             Logout
           </button>
         </div>
-      </form>
+      )}
     </div>
   );
 }

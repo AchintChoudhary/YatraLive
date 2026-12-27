@@ -44,6 +44,12 @@ export function AuthProvider({ children }) {
     return loggedInUser;
   }, []);
 
+  const googleLogin = useCallback(async (payload) => {
+    const loggedInUser = await authService.googleLogin(payload);
+    setUser(loggedInUser);
+    return loggedInUser;
+  }, []);
+
   const register = useCallback(async (payload) => {
     const createdUser = await authService.register(payload);
     setUser(createdUser);
@@ -69,6 +75,7 @@ export function AuthProvider({ children }) {
         loading,
         isAuthenticated: Boolean(user),
         login,
+        googleLogin,
         register,
         logout,
         refreshUser,

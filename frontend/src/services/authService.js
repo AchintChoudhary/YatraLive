@@ -16,6 +16,14 @@ export async function login(payload) {
   return user;
 }
 
+export async function googleLogin({ idToken, role }) {
+  const res = await api.post('/auth/google', { idToken, role });
+  const { user, accessToken } = res.data.data;
+  clearRefreshCache();
+  setAccessToken(accessToken);
+  return user;
+}
+
 export async function refreshSession() {
   const data = await refreshAuthSession();
   return data.user;

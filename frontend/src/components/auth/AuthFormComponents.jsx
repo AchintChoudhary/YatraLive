@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Lock } from 'lucide-react';
 import { z } from 'zod';
 
 export function normalizeMobileInput(raw) {
@@ -40,29 +40,79 @@ export const loginFormSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
+export const AUTH_INPUT_CLASSES =
+  'w-full bg-[#f9fafb] border border-[#e5e7eb] p-3 pl-11 rounded-xl text-sm text-[#1A1A1A] placeholder:text-[#9ca3af] transition-all duration-300 ease-out focus:outline-none focus:border-[#F5A623] focus:shadow-[0_0_20px_rgba(245,166,35,0.25)]';
+
+export function AuthInputField({
+  label,
+  icon: Icon,
+  type = 'text',
+  placeholder,
+  registerProps,
+  error,
+}) {
+  return (
+    <div>
+      <label className="block text-sm font-medium text-[#1a1a1a] mb-1.5">{label}</label>
+      <div className="relative">
+        {Icon && (
+          <Icon
+            className="w-5 h-5 text-[#9ca3af] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            aria-hidden="true"
+          />
+        )}
+        <input
+          type={type}
+          placeholder={placeholder}
+          {...registerProps}
+          className={AUTH_INPUT_CLASSES}
+        />
+      </div>
+      {error && <p className="mt-1.5 text-xs text-[#DC2626]">{error.message}</p>}
+    </div>
+  );
+}
+
 export function PasswordField({ label, registerProps, error, placeholder = '••••••••' }) {
   const [visible, setVisible] = useState(false);
 
   return (
     <div>
-      <label className="block text-sm font-medium text-[#1A1A1A] mb-1.5">{label}</label>
+      <label className="block text-sm font-medium text-[#1a1a1a] mb-1.5">{label}</label>
       <div className="relative">
+        <Lock
+          className="w-5 h-5 text-[#9ca3af] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+          aria-hidden="true"
+        />
         <input
           type={visible ? 'text' : 'password'}
           placeholder={placeholder}
           {...registerProps}
-          className="w-full h-11 px-3.5 pr-11 rounded-lg border border-[#CBD5E1] bg-white text-sm text-[#1A1A1A] focus:border-[#F5A623] focus:outline-none"
+          className={`${AUTH_INPUT_CLASSES} pr-11`}
         />
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? 'Hide password' : 'Show password'}
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#64748B] hover:text-[#1A1A1A]"
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#9ca3af] hover:text-[#1a1a1a] transition-colors"
         >
           {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
         </button>
       </div>
-      {error && <p className="mt-1 text-xs text-[#DC2626]">{error.message}</p>}
+      {error && <p className="mt-1.5 text-xs text-[#DC2626]">{error.message}</p>}
     </div>
+  );
+}
+
+export function AuthSubmitButton({ isSubmitting, label, loadingLabel }) {
+  return (
+    <button
+      type="submit"
+      disabled={isSubmitting}
+      className="group w-full py-[14px] px-6 rounded-xl bg-[#F5A623] hover:bg-[#E09612] text-white text-sm font-semibold shadow-lg shadow-[#F5A623]/25 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#F5A623]/35 active:scale-95 disabled:opacity-60 disabled:hover:translate-y-0 transition-all duration-300 ease-out flex items-center justify-center gap-2"
+    >
+      <span>{isSubmitting ? loadingLabel : label}</span>
+      <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+    </button>
   );
 }

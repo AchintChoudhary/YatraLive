@@ -50,6 +50,13 @@ export const loginSchema = z.object({
   }),
 });
 
+export const googleAuthSchema = z.object({
+  idToken: z.string({ required_error: 'Google ID token is required' }).min(1, 'Google ID token is required'),
+  role: z.enum(['DRIVER', 'PASSENGER'], {
+    required_error: 'Role must be DRIVER or PASSENGER',
+  }),
+});
+
 export const updateProfileSchema = z.object({
   fullName: z
     .string({ required_error: 'Full name is required' })

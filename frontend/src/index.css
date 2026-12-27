@@ -3,9 +3,12 @@
 :root {
   --primary: #F5A623;
   --primary-hover: #E09612;
-  --sidebar: #1A1A1A;
+  --brand-blue: #1A1A1A;
+  --border-neutral: #efefef;
+  --sidebar: #fcfcfc;
   --background: #F9FAFB;
   --text-primary: #1A1A1A;
+  --text-secondary: #64748B;
   --amber-primary: #F5A623;
   --amber-hover: #E09612;
   --amber-soft: #FFF5E0;
@@ -18,7 +21,7 @@
   }
 
   body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     background-color: #F9FAFB;
     color: #1A1A1A;
     margin: 0;
@@ -93,6 +96,48 @@
   }
 }
 
+@keyframes letter-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes auth-float {
+  0%, 100% {
+    transform: translate(0px, 0px);
+  }
+  50% {
+    transform: translate(20px, -20px);
+  }
+}
+
+@keyframes auth-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes auth-pulse-slow {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.92;
+  }
+}
+
 .animate-float {
   animation: float 5s ease-in-out infinite;
 }
@@ -117,6 +162,36 @@
   animation: enter-subtle 150ms ease-out both;
 }
 
+.animate-letter-reveal {
+  animation: letter-reveal 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity, filter;
+}
+
+.font-serif-display {
+  font-family: 'Zodiak', Georgia, serif;
+}
+
+.pattern-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.animate-auth-float {
+  animation: auth-float 12s ease-in-out infinite;
+}
+
+.animate-auth-float-slow {
+  animation: auth-float 15s ease-in-out 2s infinite reverse;
+}
+
+.animate-auth-spin {
+  animation: auth-spin-slow 12s linear infinite;
+}
+
+.animate-auth-pulse {
+  animation: auth-pulse-slow 4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -126,13 +201,18 @@
   .animate-pulse-ring,
   .animate-fade-up,
   .animate-enter-up,
-  .animate-enter-subtle {
+  .animate-enter-subtle,
+  .animate-letter-reveal,
+  .animate-auth-float,
+  .animate-auth-float-slow,
+  .animate-auth-spin,
+  .animate-auth-pulse {
     animation: none;
   }
 }
 
 /* Ensure Leaflet map containers render cleanly inside flex/grid layouts */
 .leaflet-container {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   z-index: 1;
 }

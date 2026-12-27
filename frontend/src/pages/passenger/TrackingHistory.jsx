@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { History, Trash2, Navigation, LogIn } from 'lucide-react';
+import { History, Trash2, Navigation } from 'lucide-react';
 import * as passengerService from '../../services/passengerService';
 import { useAuth } from '../../hooks/useAuth';
 import { extractErrorMessage } from '../../services/api';
 import StatusBadge from '../../components/common/StatusBadge';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton';
+import GuestLoginPrompt from '../../components/common/GuestLoginPrompt';
 import { formatDateTime } from '../../utils/formatters';
 
 export default function TrackingHistory() {
@@ -38,36 +39,13 @@ export default function TrackingHistory() {
 
   if (!isPassenger) {
     return (
-      <div className="space-y-5 animate-enter-up">
-        <div>
-          <h1 className="text-2xl font-semibold text-[#1A1A1A]">Tracking History</h1>
-          <p className="text-sm text-[#64748B] mt-0.5">
-            Your past and active bus tracking sessions
-          </p>
-        </div>
-
-        <div className="bg-white rounded-xl border border-[#E2E8F0] p-8 text-center space-y-3">
-          <div className="w-12 h-12 rounded-full bg-[#FFF5E0] text-[#F5A623] flex items-center justify-center mx-auto">
-            <History className="w-6 h-6" />
-          </div>
-          <h2 className="text-base font-semibold text-[#1A1A1A]">
-            Login to View Your Tracking History
-          </h2>
-          <p className="text-sm text-[#64748B] max-w-md mx-auto">
-            Save and revisit buses you track across devices by signing in. Live bus tracking is
-            always free without an account.
-          </p>
-          <div className="pt-1">
-            <Link
-              to="/login?role=passenger"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#F5A623] hover:bg-[#E09612] text-white text-sm font-semibold transition-all duration-150 ease-out active:scale-[0.98]"
-            >
-              <LogIn className="w-4 h-4" />
-              Login / Sign Up
-            </Link>
-          </div>
-        </div>
-      </div>
+      <GuestLoginPrompt
+        pageTitle="Tracking History"
+        pageSubtitle="Your past and active bus tracking sessions"
+        icon={History}
+        heading="Login to View Your Tracking History"
+        description="Save and revisit buses you track across devices by signing in. Live bus tracking is always free without an account."
+      />
     );
   }
 

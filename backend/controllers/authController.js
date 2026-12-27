@@ -56,6 +56,23 @@ export async function login(req, res, next) {
   }
 }
 
+export async function googleAuth(req, res, next) {
+  try {
+    const result = await authService.googleAuthUser(req.body, getRequestMeta(req));
+    res.cookie(REFRESH_COOKIE_NAME, result.refreshToken, getCookieOptions());
+    return sendSuccess(res, {
+      statusCode: 200,
+      message: 'Logged in with Google successfully',
+      data: {
+        user: result.user,
+        accessToken: result.accessToken,
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 export async function refresh(req, res, next) {
   try {
     const rawRefreshToken = req.cookies?.[REFRESH_COOKIE_NAME];

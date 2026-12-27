@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import H3 from '../components/common/H3';
+import { AnimatedStepper, Step } from '../components/common/AnimatedStepper';
 import {
   BusFront,
   Navigation,
@@ -80,7 +82,6 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const currentStep = WALKTHROUGH_STEPS[activeStep];
-  const progressPercent = (activeStep / (WALKTHROUGH_STEPS.length - 1)) * 100;
 
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-[#1A1A1A] flex flex-col">
@@ -296,6 +297,10 @@ export default function Home() {
                 <span className="block text-[#F5A623] mt-1">In Your City</span>
               </h1>
 
+              <H3 className="text-[#F5A623] hover:text-[#E09612]" staggerMs={22}>
+                Live Routes. Real ETAs. Zero Guesswork.
+              </H3>
+
               <p className="text-base sm:text-lg text-[#64748B] max-w-xl mx-auto lg:mx-0 leading-relaxed">
                 Real-time GPS tracking, accurate road ETAs, and middle-of-route bus discovery for
                 local and private buses—not government buses.
@@ -321,28 +326,28 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 3. How It Works / Product Preview & Interactive 4-Step Stepper */}
+        {/* 3. How It Works / Product Preview & Interactive AnimatedStepper */}
         <section className="bg-[#F9FAFB] border-y border-[#F1F5F9] py-16 lg:py-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-            {/* 3-Column Feature Showcase */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              {/* Left Text */}
-              <div className="lg:col-span-4 text-center lg:text-left space-y-2">
-                <p className="text-sm font-medium text-[#64748B]">
-                  Live Tracking &amp; Smart Routing
-                </p>
-                <h2 className="text-2xl sm:text-3xl font-bold text-[#F5A623]">
-                  Local Bus Features
-                </h2>
-                <p className="text-sm text-[#64748B] leading-relaxed">
-                  Built for intercity and local private operators—from quick registration to
-                  real-time route progress.
-                </p>
-              </div>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            {/* Section Header */}
+            <div className="text-center max-w-2xl mx-auto space-y-2">
+              <p className="text-sm font-medium text-[#64748B]">
+                Live Tracking &amp; Smart Routing
+              </p>
+              <H3 className="text-[#F5A623] hover:text-[#E09612]">
+                Local Bus Features
+              </H3>
+              <p className="text-sm text-[#64748B] leading-relaxed">
+                Built for intercity and local private operators—from quick registration to
+                real-time route progress.
+              </p>
+            </div>
 
-              {/* Center Phone Visual */}
-              <div className="lg:col-span-4 flex justify-center">
-                <div className="w-[260px] rounded-[2rem] border-[5px] border-[#1A1A1A] bg-white shadow-lg overflow-hidden transition-all duration-300">
+            {/* 2-Column Showcase: Phone Mockup + AnimatedStepper */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              {/* Left: Dynamic Phone Visual */}
+              <div className="lg:col-span-5 flex justify-center">
+                <div className="w-[270px] rounded-[2rem] border-[5px] border-[#1A1A1A] bg-white shadow-lg overflow-hidden transition-all duration-300">
                   <div className="h-6 bg-[#1A1A1A] flex items-center justify-center">
                     <div className="w-12 h-2.5 rounded-full bg-neutral-800" />
                   </div>
@@ -384,64 +389,59 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Right Text: Active Step Explanation */}
-              <div className="lg:col-span-4 text-center lg:text-left space-y-3">
-                <span className="inline-block text-xs font-semibold uppercase tracking-wider text-[#F5A623]">
-                  Step {activeStep + 1} of {WALKTHROUGH_STEPS.length}
-                </span>
-                <h3 className="text-xl font-bold text-[#1A1A1A]">{currentStep.title}</h3>
-                <p className="text-sm text-[#64748B] leading-relaxed">
-                  {currentStep.description}
-                </p>
-              </div>
-            </div>
-
-            {/* Interactive Horizontal Progress Stepper */}
-            <div className="max-w-3xl mx-auto pt-2">
-              <div className="relative">
-                {/* Track Background */}
-                <div className="hidden sm:block absolute top-4 left-[12%] right-[12%] h-1 bg-[#E2E8F0] rounded-full" />
-                {/* Active Amber Fill */}
-                <div
-                  className="hidden sm:block absolute top-4 left-[12%] h-1 bg-[#F5A623] rounded-full transition-all duration-300"
-                  style={{ width: `${progressPercent * 0.76}%` }}
-                />
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 relative z-10">
-                  {WALKTHROUGH_STEPS.map((step, idx) => {
-                    const isCompletedOrActive = idx <= activeStep;
-                    const isCurrent = idx === activeStep;
-                    return (
-                      <button
-                        key={step.id}
-                        type="button"
-                        onClick={() => setActiveStep(idx)}
-                        className="flex flex-col items-center text-center group focus:outline-none"
-                      >
-                        <span
-                          className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all duration-200 ${
-                            isCurrent
-                              ? 'bg-[#F5A623] border-[#F5A623] text-white scale-110 shadow-sm'
-                              : isCompletedOrActive
-                                ? 'bg-[#FFF5E0] border-[#F5A623] text-[#E09612]'
-                                : 'bg-white border-[#CBD5E1] text-[#64748B] group-hover:border-[#F5A623]'
-                          }`}
+              {/* Right: AnimatedStepper Walkthrough */}
+              <div className="lg:col-span-7">
+                <AnimatedStepper
+                  initialStep={4}
+                  onStepChange={(step) => setActiveStep(step - 1)}
+                  backButtonText="Back"
+                  nextButtonText="Next Step"
+                  completeButtonText="Get Started"
+                  completedContent={({ reset }) => (
+                    <div className="py-4 text-center space-y-4">
+                      <div className="w-12 h-12 mx-auto rounded-full bg-[#FFF5E0] text-[#F5A623] flex items-center justify-center">
+                        <CheckCircle2 className="w-6 h-6" />
+                      </div>
+                      <H3 className="hover:text-[#F5A623]">Ready to Track Live!</H3>
+                      <p className="text-sm text-[#64748B] max-w-md mx-auto">
+                        Search approaching local buses or sign in to the Driver Portal to start
+                        broadcasting live GPS updates.
+                      </p>
+                      <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                        <Link
+                          to="/passenger/search"
+                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#F5A623] hover:bg-[#E09612] text-white text-sm font-semibold transition-colors"
                         >
-                          {idx + 1}
-                        </span>
-                        <span
-                          className={`mt-2 text-xs sm:text-sm font-semibold transition-colors ${
-                            isCurrent
-                              ? 'text-[#1A1A1A]'
-                              : 'text-[#64748B] group-hover:text-[#1A1A1A]'
-                          }`}
+                          Find My Bus
+                          <ArrowRight className="w-4 h-4" />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveStep(0);
+                            reset();
+                          }}
+                          className="px-5 py-2.5 rounded-full border border-[#E2E8F0] text-sm font-medium text-[#1A1A1A] hover:bg-[#F9FAFB] transition-colors"
                         >
-                          {step.label}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                          Replay Steps
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                >
+                  {WALKTHROUGH_STEPS.map((step, idx) => (
+                    <Step key={step.id} label={step.label} title={step.title}>
+                      <span className="inline-block mb-2 text-xs font-semibold uppercase tracking-wider text-[#F5A623]">
+                        Step {idx + 1} of {WALKTHROUGH_STEPS.length}
+                      </span>
+                      <p className="text-sm text-[#64748B] leading-relaxed">{step.description}</p>
+                      <div className="mt-4 rounded-xl bg-[#FFF5E0]/70 border border-[#F5A623]/20 px-4 py-3 flex items-center justify-between text-xs">
+                        <span className="font-medium text-[#1A1A1A]">Key Capability</span>
+                        <span className="font-semibold text-[#E09612]">{step.highlight}</span>
+                      </div>
+                    </Step>
+                  ))}
+                </AnimatedStepper>
               </div>
             </div>
           </div>

@@ -1,47 +1,51 @@
-const VARIANT_CLASSES = {
-  LIVE: 'bg-green-50 text-green-700 border-green-200',
-  ACTIVE: 'bg-green-50 text-green-700 border-green-200',
-  AVAILABLE: 'bg-green-50 text-green-700 border-green-200',
-  TRACKING: 'bg-green-50 text-green-700 border-green-200',
-  ACKNOWLEDGED: 'bg-green-50 text-green-700 border-green-200',
-  ON_ROUTE: 'bg-green-50 text-green-700 border-green-200',
-  DELAYED: 'bg-amber-50 text-amber-700 border-amber-200',
-  NEARBY_PICKUP: 'bg-amber-50 text-amber-700 border-amber-200',
-  PENDING: 'bg-amber-50 text-amber-700 border-amber-200',
-  STATIONARY: 'bg-amber-50 text-amber-700 border-amber-200',
-  UNAVAILABLE: 'bg-red-50 text-red-700 border-red-200',
-  TRACKING_UNAVAILABLE: 'bg-red-50 text-red-700 border-red-200',
-  PICKUP_NOT_AVAILABLE: 'bg-amber-50 text-amber-700 border-amber-200',
-  ALREADY_PASSED: 'bg-slate-100 text-slate-700 border-slate-200',
-  INTERRUPTED: 'bg-red-50 text-red-700 border-red-200',
-  DECLINED: 'bg-red-50 text-red-700 border-red-200',
-  DEVIATED: 'bg-red-50 text-red-700 border-red-200',
-  COMPLETED: 'bg-slate-100 text-slate-700 border-slate-200',
-  STOPPED: 'bg-slate-100 text-slate-700 border-slate-200',
-  BUS_TRIP_ENDED: 'bg-slate-100 text-slate-700 border-slate-200',
-  CANCELLED: 'bg-slate-100 text-slate-600 border-slate-200',
-  EXPIRED: 'bg-slate-100 text-slate-600 border-slate-200',
+const VARIANT_STYLES = {
+  // Running / Active (12% alpha green, solid green dot/text)
+  LIVE: { badge: 'bg-[#16b674]/12 text-[#16b674]', dot: 'bg-[#16b674]' },
+  ACTIVE: { badge: 'bg-[#16b674]/12 text-[#16b674]', dot: 'bg-[#16b674]' },
+  AVAILABLE: { badge: 'bg-[#16b674]/12 text-[#16b674]', dot: 'bg-[#16b674]' },
+  TRACKING: { badge: 'bg-[#16b674]/12 text-[#16b674]', dot: 'bg-[#16b674]' },
+  ACKNOWLEDGED: { badge: 'bg-[#16b674]/12 text-[#16b674]', dot: 'bg-[#16b674]' },
+  ON_ROUTE: { badge: 'bg-[#16b674]/12 text-[#16b674]', dot: 'bg-[#16b674]' },
+  CONFIRMED: { badge: 'bg-[#16b674]/12 text-[#16b674]', dot: 'bg-[#16b674]' },
+
+  // Building / Pending / In-progress (12% alpha blue, pulsing blue dot)
+  BUILDING: { badge: 'bg-[#2B6B8E]/12 text-[#2B6B8E]', dot: 'bg-[#2B6B8E] animate-pulse' },
+  PENDING: { badge: 'bg-[#2B6B8E]/12 text-[#2B6B8E]', dot: 'bg-[#2B6B8E] animate-pulse' },
+  NEARBY_PICKUP: { badge: 'bg-[#2B6B8E]/12 text-[#2B6B8E]', dot: 'bg-[#2B6B8E] animate-pulse' },
+  DELAYED: { badge: 'bg-[#2B6B8E]/12 text-[#2B6B8E]', dot: 'bg-[#2B6B8E] animate-pulse' },
+  STATIONARY: { badge: 'bg-[#2B6B8E]/12 text-[#2B6B8E]', dot: 'bg-[#2B6B8E] animate-pulse' },
+
+  // Failed / Unavailable (12% alpha red, red dot)
+  FAILED: { badge: 'bg-[#ef4444]/12 text-[#ef4444]', dot: 'bg-[#ef4444]' },
+  UNAVAILABLE: { badge: 'bg-[#ef4444]/12 text-[#ef4444]', dot: 'bg-[#ef4444]' },
+  TRACKING_UNAVAILABLE: { badge: 'bg-[#ef4444]/12 text-[#ef4444]', dot: 'bg-[#ef4444]' },
+  PICKUP_NOT_AVAILABLE: { badge: 'bg-[#ef4444]/12 text-[#ef4444]', dot: 'bg-[#ef4444]' },
+  INTERRUPTED: { badge: 'bg-[#ef4444]/12 text-[#ef4444]', dot: 'bg-[#ef4444]' },
+  DECLINED: { badge: 'bg-[#ef4444]/12 text-[#ef4444]', dot: 'bg-[#ef4444]' },
+  DEVIATED: { badge: 'bg-[#ef4444]/12 text-[#ef4444]', dot: 'bg-[#ef4444]' },
+
+  // Idle / Completed (10% alpha gray, gray dot)
+  IDLE: { badge: 'bg-[#666666]/10 text-[#666666]', dot: 'bg-[#666666]' },
+  ALREADY_PASSED: { badge: 'bg-[#666666]/10 text-[#666666]', dot: 'bg-[#666666]' },
+  COMPLETED: { badge: 'bg-[#666666]/10 text-[#666666]', dot: 'bg-[#666666]' },
+  STOPPED: { badge: 'bg-[#666666]/10 text-[#666666]', dot: 'bg-[#666666]' },
+  BUS_TRIP_ENDED: { badge: 'bg-[#666666]/10 text-[#666666]', dot: 'bg-[#666666]' },
+  CANCELLED: { badge: 'bg-[#666666]/10 text-[#666666]', dot: 'bg-[#666666]' },
+  EXPIRED: { badge: 'bg-[#666666]/10 text-[#666666]', dot: 'bg-[#666666]' },
 };
 
 export default function StatusBadge({ status, label }) {
   const key = String(status || '').toUpperCase();
-  const classes = VARIANT_CLASSES[key] || 'bg-slate-100 text-slate-700 border-slate-200';
+  const style = VARIANT_STYLES[key] || {
+    badge: 'bg-[#666666]/10 text-[#666666]',
+    dot: 'bg-[#666666]',
+  };
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${classes}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] text-xs font-bold leading-none ${style.badge}`}
     >
-      <span
-        className={`w-1.5 h-1.5 rounded-full ${
-          key === 'LIVE' || key === 'ACTIVE' || key === 'TRACKING' || key === 'ON_ROUTE'
-            ? 'bg-green-600'
-            : key === 'DELAYED' || key === 'PENDING' || key === 'STATIONARY'
-              ? 'bg-amber-500'
-              : key === 'UNAVAILABLE' || key === 'INTERRUPTED' || key === 'DEVIATED'
-                ? 'bg-red-600'
-                : 'bg-slate-400'
-        }`}
-      />
+      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${style.dot}`} />
       {label || key.replace(/_/g, ' ')}
     </span>
   );

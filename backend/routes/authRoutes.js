@@ -6,6 +6,7 @@ import { validateBody } from '../middleware/validateMiddleware.js';
 import {
   registerSchema,
   loginSchema,
+  googleAuthSchema,
   updateProfileSchema,
   changePasswordSchema,
 } from '../validators/authValidator.js';
@@ -14,6 +15,7 @@ const router = Router();
 
 router.post('/register', authRateLimiter, validateBody(registerSchema), authController.register);
 router.post('/login', authRateLimiter, validateBody(loginSchema), authController.login);
+router.post('/google', authRateLimiter, validateBody(googleAuthSchema), authController.googleAuth);
 router.post('/refresh', authRateLimiter, authController.refresh);
 router.post('/logout', authController.logout);
 

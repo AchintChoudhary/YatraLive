@@ -1,20 +1,25 @@
 import { useEffect, useState } from 'react';
 import { Bell, XCircle } from 'lucide-react';
 import * as pickupService from '../../services/pickupService';
+import { useAuth } from '../../hooks/useAuth';
 import { useSocket } from '../../hooks/useSocket';
 import { extractErrorMessage } from '../../services/api';
 import StatusBadge from '../../components/common/StatusBadge';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton';
+import GuestLoginPrompt from '../../components/common/GuestLoginPrompt';
 import { formatDateTime } from '../../utils/formatters';
 
 export default function PassengerPickupRequests() {
+  const { isAuthenticated, user } = useAuth();
+  const isPassenger = isAuthenticated && user?.role === 'PASSENGER';
   const { socket } = useSocket();
   const [requests, setRequests] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(isPassenger);
   const [error, setError] = useState(null);
   const [cancellingId, setCancellingId] = useState(null);
 
   useEffect(() => {
+    if (!isPassenger) return undefined;
     let mounted = true;
     (async () => {
       try {
@@ -29,7 +34,7 @@ export default function PassengerPickupRequests() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [isPassenger]);
 
   useEffect(() => {
     if (!socket) return undefined;
@@ -59,6 +64,18 @@ export default function PassengerPickupRequests() {
       setCancellingId(null);
     }
   };
+
+  if (!isPassenger) {
+    return (
+      <GuestLoginPrompt
+        pageTitle="My Pickup Requests"
+        pageSubtitle="Track driver acknowledgements for your pickup requests"
+        icon={Bell}
+        heading="Login to View Your Pickup Requests"
+        description="Send pickup requests to approaching buses and track driver responses by signing in. Live bus tracking is always free without an account."
+      />
+    );
+  }
 
   return (
     <div className="space-y-5">

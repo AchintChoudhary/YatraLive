@@ -11,13 +11,35 @@ const userSchema = new mongoose.Schema(
     },
     mobileNumber: {
       type: String,
-      required: true,
+      required() {
+        return this.authProvider === 'LOCAL';
+      },
       trim: true,
     },
     passwordHash: {
       type: String,
-      required: true,
+      required() {
+        return this.authProvider === 'LOCAL';
+      },
       select: false,
+    },
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+    },
+    googleId: {
+      type: String,
+      trim: true,
+    },
+    authProvider: {
+      type: String,
+      enum: ['LOCAL', 'GOOGLE'],
+      default: 'LOCAL',
+    },
+    avatar: {
+      type: String,
+      default: '',
     },
     role: {
       type: String,
@@ -30,13 +52,27 @@ const userSchema = new mongoose.Schema(
   },
 );
 
-userSchema.index({ mobileNumber: 1, role: 1 }, { unique: true });
+userSchema.index(
+  { mobileNumber: 1, role: 1 },
+  { unique: true, partialFilterExpression: { mobileNumber: { $type: 'string' } } },
+);
+userSchema.index(
+  { googleId: 1, role: 1 },
+  { unique: true, partialFilterExpression: { googleId: { $type: 'string' } } },
+);
+userSchema.index(
+  { email: 1, role: 1 },
+  { unique: true, partialFilterExpression: { email: { $type: 'string' } } },
+);
 
 userSchema.methods.toSafeObject = function toSafeObject() {
   return {
     id: this._id.toString(),
     fullName: this.fullName,
     mobileNumber: this.mobileNumber,
+    email: this.email,
+    authProvider: this.authProvider,
+    avatar: this.avatar,
     role: this.role,
     createdAt: this.createdAt,
     updatedAt: this.updatedAt,

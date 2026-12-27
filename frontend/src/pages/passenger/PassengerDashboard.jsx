@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, LocateFixed, Map as MapIcon, Navigation, History } from 'lucide-react';
+import { Search, LocateFixed, Map as MapIcon, Navigation, History, ExternalLink } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useGeolocation } from '../../hooks/useGeolocation';
 import * as locationService from '../../services/locationService';
@@ -27,6 +27,7 @@ export default function PassengerDashboard() {
   const [pickerTarget, setPickerTarget] = useState(null); // 'pickup' | 'destination'
   const [locating, setLocating] = useState(false);
   const [searchError, setSearchError] = useState(null);
+  const [historySort, setHistorySort] = useState('recent');
   const manualPickupTouchedRef = useRef(false);
   const autoFilledCoordsRef = useRef(null);
 
@@ -87,7 +88,7 @@ export default function PassengerDashboard() {
       try {
         const [active, hist] = await Promise.all([
           passengerService.getActiveTracking(),
-          passengerService.getTrackingHistory(1, 4),
+          passengerService.getTrackingHistory(1, 6),
         ]);
         if (!mounted) return;
         setActiveTracking(active);
@@ -100,6 +101,16 @@ export default function PassengerDashboard() {
       mounted = false;
     };
   }, [isAuthenticated, user?.role]);
+
+  const sortedHistory = useMemo(() => {
+    const list = [...recentHistory];
+    if (historySort === 'bus') {
+      return list.sort((a, b) =>
+        (a.busId?.busName || '').localeCompare(b.busId?.busName || ''),
+      );
+    }
+    return list;
+  }, [recentHistory, historySort]);
 
   const handleUseCurrentLocation = async () => {
     setLocating(true);
@@ -143,10 +154,10 @@ export default function PassengerDashboard() {
   return (
     <div className="space-y-6">
       <div className="animate-enter-up">
-        <h1 className="text-2xl font-semibold text-[#1A1A1A]">
+        <h1 className="text-[20px] font-bold text-[#1a1a1a]">
           {user ? `Welcome, ${user.fullName}` : 'Find Your Bus'}
         </h1>
-        <p className="text-sm text-[#64748B] mt-0.5">
+        <p className="text-[13px] text-[#666666] mt-0.5">
           Find approaching buses along your route and track them live
         </p>
       </div>
@@ -154,24 +165,26 @@ export default function PassengerDashboard() {
       <LocationPermissionBanner role="PASSENGER" />
 
       {activeTracking && (
-        <div className="bg-white rounded-xl border-2 border-[#F5A623] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white rounded-[12px] border border-[#E2E8F0] border-l-[3px] border-l-[#F5A623] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.08)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
               <StatusBadge status={activeTracking.trip?.trackingStatus || 'TRACKING'} />
-              <span className="text-xs text-[#64748B]">Active Tracking Session</span>
+              <span className="text-[12px] text-[#666666]">Active Tracking Session</span>
             </div>
-            <p className="text-base font-semibold text-[#1A1A1A] mt-1">
-              {activeTracking.tracking.busId?.busName} (
-              {activeTracking.tracking.busId?.registrationNumber})
+            <p className="text-[15px] font-bold text-[#1a1a1a] mt-1.5">
+              {activeTracking.tracking.busId?.busName}{' '}
+              <span className="font-mono text-[11px] bg-[#fcfcfc] border border-[#efefef] px-2 py-0.5 rounded text-[#666666] ml-1">
+                {activeTracking.tracking.busId?.registrationNumber}
+              </span>
             </p>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-[13px] text-[#666666] mt-0.5">
               {activeTracking.tracking.pickupLocation?.name} →{' '}
               {activeTracking.tracking.destination?.name}
             </p>
           </div>
           <Link
             to="/passenger/live-tracking"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#F5A623] text-white text-sm font-semibold hover:bg-[#E09612] min-h-[44px]"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[8px] bg-[#F5A623] hover:bg-[#E09612] text-white text-[13px] font-semibold transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] min-h-[44px]"
           >
             <Navigation className="w-4 h-4" />
             Resume Live Tracking
@@ -183,15 +196,15 @@ export default function PassengerDashboard() {
       <form
         onSubmit={handleSearch}
         style={{ animationDelay: '50ms' }}
-        className="animate-enter-up bg-white rounded-xl border border-[#E2E8F0] p-5 sm:p-6 space-y-5"
+        className="animate-enter-up bg-white rounded-[12px] border border-[#E2E8F0] border-l-[3px] border-l-[#F5A623] p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.08)] space-y-5"
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-[#1A1A1A]">Find Your Bus</h2>
-          <span className="text-xs text-[#64748B]">Confirm a fixed pickup point</span>
+          <h2 className="text-[16px] font-semibold text-[#1a1a1a]">Find Your Bus</h2>
+          <span className="text-[12px] text-[#666666]">Confirm a fixed pickup point</span>
         </div>
 
         {searchError && (
-          <div role="alert" className="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs text-[#DC2626]">
+          <div role="alert" className="rounded-[8px] bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs text-[#ef4444]">
             {searchError}
           </div>
         )}
@@ -212,9 +225,9 @@ export default function PassengerDashboard() {
                 <button
                   type="button"
                   onClick={() => setPickerTarget('pickup')}
-                  className="group text-xs font-medium text-[#F5A623] hover:text-[#E09612] transition-colors duration-150 inline-flex items-center gap-1"
+                  className="group text-[12px] font-semibold text-[#F5A623] hover:text-[#E09612] transition-colors duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] inline-flex items-center gap-1"
                 >
-                  <MapIcon className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                  <MapIcon className="w-3.5 h-3.5" />
                   Pick on Map
                 </button>
               }
@@ -223,13 +236,13 @@ export default function PassengerDashboard() {
               type="button"
               onClick={handleUseCurrentLocation}
               disabled={locating}
-              className="group inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5A623] hover:text-[#E09612] transition-colors duration-150 disabled:opacity-50"
+              className="group inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#F5A623] hover:text-[#E09612] transition-colors duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] disabled:opacity-50"
             >
               <LocateFixed
                 className={
                   locating
                     ? 'w-3.5 h-3.5 animate-spin'
-                    : 'w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5'
+                    : 'w-3.5 h-3.5'
                 }
               />
               {locating ? 'Getting current location...' : 'Use Current Location'}
@@ -247,9 +260,9 @@ export default function PassengerDashboard() {
               <button
                 type="button"
                 onClick={() => setPickerTarget('destination')}
-                className="group text-xs font-medium text-[#F5A623] hover:text-[#E09612] transition-colors duration-150 inline-flex items-center gap-1"
+                className="group text-[12px] font-semibold text-[#F5A623] hover:text-[#E09612] transition-colors duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] inline-flex items-center gap-1"
               >
-                <MapIcon className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                <MapIcon className="w-3.5 h-3.5" />
                 Pick on Map
               </button>
             }
@@ -259,54 +272,81 @@ export default function PassengerDashboard() {
         <button
           type="submit"
           disabled={!isOnline}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#F5A623] text-white text-sm font-semibold hover:bg-[#E09612] hover:shadow-sm transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60 min-h-[44px]"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-[8px] bg-[#F5A623] hover:bg-[#E09612] text-white text-[13px] font-semibold transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] active:scale-[0.98] disabled:opacity-60 min-h-[44px]"
         >
           <Search className="w-4 h-4" />
           Search Buses
         </button>
       </form>
 
-      {/* Recent Tracking History */}
-      <div
-        style={{ animationDelay: '100ms' }}
-        className="animate-enter-up bg-white rounded-xl border border-[#E2E8F0] p-5"
-      >
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base font-semibold text-[#1A1A1A] flex items-center gap-2">
-            <History className="w-4 h-4 text-[#F5A623]" />
-            Recent Tracking History
+      {/* Resource Management Grid: Recent Tracking Cards */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-[16px] font-bold text-[#1a1a1a]">
+            Recent Tracking Sessions
           </h2>
-          <Link
-            to="/passenger/history"
-            className="text-xs font-semibold text-[#F5A623] hover:text-[#E09612] transition-colors duration-150"
-          >
-            View all
-          </Link>
+          <div className="flex items-center gap-3">
+            <select
+              value={historySort}
+              onChange={(e) => setHistorySort(e.target.value)}
+              aria-label="Sort tracking history"
+              className="h-8 px-2.5 rounded-[8px] border border-[#efefef] bg-white text-[12px] font-medium text-[#1a1a1a]"
+            >
+              <option value="recent">Most Recent</option>
+              <option value="bus">Bus Name</option>
+            </select>
+            <Link
+              to="/passenger/history"
+              className="text-[12px] font-semibold text-[#F5A623] hover:underline"
+            >
+              View all
+            </Link>
+          </div>
         </div>
 
-        {recentHistory.length === 0 ? (
-          <p className="text-sm text-[#64748B] animate-enter-subtle">
-            No tracking history recorded yet.
-          </p>
+        {sortedHistory.length === 0 ? (
+          <div className="bg-white rounded-[12px] border border-[#efefef] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.08)]">
+            <p className="text-[13px] text-[#666666]">
+              No tracking history recorded yet. Search for a bus above to get started.
+            </p>
+          </div>
         ) : (
-          <div className="divide-y divide-[#F1F5F9] animate-enter-subtle">
-            {recentHistory.map((rec) => (
-              <div key={rec._id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <p className="text-sm font-medium text-[#1A1A1A]">
-                    {rec.busId?.busName} ({rec.busId?.registrationNumber})
-                  </p>
-                  <p className="text-xs text-[#64748B]">
-                    {rec.pickupLocation?.name} → {rec.destination?.name} •{' '}
-                    {formatDateTime(rec.trackingStartedAt)}
-                  </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {sortedHistory.slice(0, 3).map((rec) => (
+              <div
+                key={rec._id}
+                className="bg-white rounded-[12px] border border-[#E2E8F0] border-l-[3px] border-l-[#F5A623] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.08)] hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(0,0,0,0.14)] transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="text-[15px] font-bold text-[#1a1a1a]">
+                      {rec.busId?.busName || 'Local Bus'}
+                    </h3>
+                    <StatusBadge status={rec.status} />
+                  </div>
+                  <div className="space-y-1.5 text-[13px] text-[#666666]">
+                    <p className="truncate">
+                      {rec.pickupLocation?.name} → {rec.destination?.name}
+                    </p>
+                    <p className="font-mono text-[11px] bg-[#fcfcfc] border border-[#efefef] px-2.5 py-1 rounded-[6px] truncate">
+                      {rec.busId?.registrationNumber || 'N/A'} • {formatDateTime(rec.trackingStartedAt)}
+                    </p>
+                  </div>
                 </div>
-                <StatusBadge status={rec.status} />
+                <div className="flex items-center gap-2 pt-2 border-t border-[#efefef]">
+                  <Link
+                    to="/passenger/history"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-[#F5A623] hover:bg-[#E09612] text-white text-[12px] font-semibold transition-colors duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    Details
+                  </Link>
+                </div>
               </div>
             ))}
           </div>
         )}
-      </div>
+      </section>
 
       <LocationPicker
         isOpen={Boolean(pickerTarget)}
